@@ -101,6 +101,7 @@ nav a{flex:none;gap:8px}
     <a href="#guias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>Guías paso a paso</span><b></b></a>
     <a href="#versiones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M4 8l3-4 3 4M14 16l3 4 3-4"/></svg><span>Diferencias de versión</span><b></b></a>
     <h2>Soluciones</h2>
+    <a href="#maestro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="5"/><path d="M12 8v4M5 16v-4h14v4M12 12v4"/><rect x="3" y="16" width="4" height="4"/><rect x="10" y="16" width="4" height="4"/><rect x="17" y="16" width="4" height="4"/></svg><span>Maestro</span><b></b></a>
     <a href="#endpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H5zM2 19h20"/></svg><span>Harmony Endpoint</span><b></b></a>
     <a href="#email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span>Harmony Email</span><b></b></a>
     <a href="#sase"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>Harmony SASE</span><b></b></a>
@@ -173,6 +174,11 @@ nav a{flex:none;gap:8px}
   <p>Compruébalo con <code>vpn iked status</code>: si <code>iked</code> está desactivado, <code>vpnd</code> lleva todas las VPN. Fuentes: <a href="https://sc1.checkpoint.com/documents/R81.20/WebAdminGuides/EN/CP_R81.20_SitetoSiteVPN_AdminGuide/Content/Topics-VPNSG/CLI/ike-debug.htm" target="_blank" rel="noopener">guía de VPN de R81.20</a> y <a href="https://support.checkpoint.com/results/sk/sk97638" target="_blank" rel="noopener">sk97638</a>.</p>
 </section>
 
+<section id="maestro">
+  <div class="cab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="5"/><path d="M12 8v4M5 16v-4h14v4M12 12v4"/><rect x="3" y="16" width="4" height="4"/><rect x="10" y="16" width="4" height="4"/><rect x="17" y="16" width="4" height="4"/></svg><div><h2>Maestro</h2><p>Une varios gateways en un solo sistema que crece. <span>Quantum Maestro.</span></p></div><a href="https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Content/Topics-SPG/Maestro/Working-with-Maestro.htm" target="_blank" rel="noopener">Abrir la guía completa</a></div>
+  <div id="l-maestro"></div>
+</section>
+
 <section id="endpoint">
   <div class="cab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H5zM2 19h20"/></svg><div><h2>Harmony Endpoint</h2><p>Protege portátiles, servidores y sus datos. <span>Ahora Endpoint Security.</span></p></div><a href="https://sc1.checkpoint.com/documents/Infinity_Portal/WebAdminGuides/EN/Harmony-Endpoint-Admin-Guide/index.html" target="_blank" rel="noopener">Abrir la guía completa</a></div>
   <div id="l-endpoint"></div>
@@ -198,7 +204,7 @@ nav a{flex:none;gap:8px}
   <textarea id="n" aria-label="Notas" placeholder="Procedimientos, números de sk, trucos…"></textarea>
   <p class="dim" id="n-e" aria-live="polite"></p>
 </section>
-<p class="dim">Contrastado el 23 de diciembre de 2026 con las guías oficiales de Check Point: CLI de R81.20 y R82.10, y páginas de debug, VPN, clúster, Identity Awareness y fw monitor de las tres versiones, además de las guías de Gaia, Advanced Routing, Remote Access VPN, instalación, Management, Threat Prevention, CPUSE, Endpoint Security, Email Security, SASE y Workforce AI Security. También con artículos sk; los que piden cuenta se consultaron con el asistente de documentación de Check Point. Página no oficial.</p>
+<p class="dim">Contrastado el 23 de diciembre de 2026 con las guías oficiales de Check Point: CLI de R81.20 y R82.10, y páginas de debug, VPN, clúster, Identity Awareness y fw monitor de las tres versiones, además de las guías de Gaia, Advanced Routing, Remote Access VPN, instalación, Management, Threat Prevention, CPUSE, Endpoint Security, Email Security, SASE, Workforce AI Security, Scalable Platforms (Maestro) y licencias. También con artículos sk; los que piden cuenta se consultaron con el asistente de documentación de Check Point. Página no oficial.</p>
 </main>
 <script>
 {
@@ -252,8 +258,6 @@ const C=[
 ['Sistema','cpwd_admin list','Procesos vigilados. E es en marcha, T es terminado.',0,'proceso caido servicio reinicia demonio'],
 ['Sistema','cpstat -f cpu os','Uso de CPU.',0,'cpu alta'],
 ['Sistema','cpstat -f interfaces fw','Interfaces que ve el firewall.',0,'interfaz red'],
-['Sistema','cpinfo -y all','Hotfix instalados de todos los productos.',0,'version parche jumbo take'],
-['Sistema','cplic print -x','Licencias instaladas, con su firma.',0,'licencia caducada contrato'],
 ['Sistema','hcp -r all','Pasa las pruebas de salud de HCP.',0,'salud revisar chequeo health'],
 ['Sistema','cpstop','Para los servicios de Check Point. En un gateway afecta al tráfico.',2,'parar servicios reiniciar'],
 ['Sistema','cpstart','Arranca los servicios de Check Point.',1,'arrancar servicios'],
@@ -400,9 +404,109 @@ const C=[
 ["Acceso remoto","vpn overlap_encdom communities","Dominios de cifrado que se solapan dentro de una comunidad.",0,"vpn dominio cifrado encryption domain"],
 ["Acceso remoto","vpn tu del 192.0.2.10 jperez","Borra las SA de ese usuario, así que lo desconecta. La IP es la de su cliente. Si omites el usuario, borra todo lo de esa IP.",1,"vpn expulsar desconectar usuario"],
 ["Acceso remoto","cvpnrestart","Reinicia Mobile Access. Cierra las conexiones de todos sus usuarios.",2,"vpn ssl portal mobile access reiniciar"],
+["CPInfo y core dumps", "cpinfo -z -D -o /var/log/cpinfo_gw1", "Lo más habitual: recoge todo, lo comprime (-z), lo guarda donde digas (-o) y no sube nada (-D). Crea cpinfo_gw1.info.gz. No lo lances si algún núcleo pasa del 70 %.", 1, "soporte caso diagnostico recoger banderas flags"],
+["CPInfo y core dumps", "cpinfo -z -o /var/log/cpinfo_gw1 -s 28-123456789 -u usuario@example.com", "Recoge y sube al caso: -s es el número de Service Request y -u tu usuario del User Center. Pide la contraseña. Necesita salida a internet.", 1, "soporte subir upload sr caso ticket flags"],
+["CPInfo y core dumps", "cpinfo -y all", "Solo muestra los hotfix instalados de todos los productos. No recoge nada.", 0, "version parche jumbo take hotfix flags"],
+["CPInfo y core dumps", "cpinfo -v", "Versión de la propia herramienta. Con -h ves la ayuda.", 0, "build ayuda help flags"],
+["CPInfo y core dumps", "cpinfo -l -k -z -D -o /var/log/cpinfo_gw1", "Añade los registros de fw.log (-l) y las tablas de kernel y SecureXL (-k). Consume más CPU y memoria: úsalo solo si soporte lo pide.", 1, "logs tablas conexiones kernel flags"],
+["CPInfo y core dumps", "cpinfo -S -z -D -o /var/log/cpinfo_gw1", "Oculta los hashes de las contraseñas (-S). El archivo sigue llevando IP, configuración y logs: trátalo como confidencial.", 1, "censurar password privacidad hash flags"],
+["CPInfo y core dumps", "cpinfo -x -z -D -o /var/log/cpinfo_mgmt", "En el Management: no exporta la base de datos (-x). Tarda y ocupa menos.", 1, "sms migrate export base de datos flags"],
+["CPInfo y core dumps", "cpinfo -c Dominio1 -z -D -o /var/log/cpinfo_dom1", "En un Multi-Domain: solo ese dominio (-c), sin cambiar de contexto.", 1, "mds domain cma flags"],
+["CPInfo y core dumps", "cpinfo -d -i -z -D -o /var/log/cpinfo_gw1", "Para scripts: no busca actualizaciones (-d) ni pregunta el número de caso (-i). -i no se puede usar con -u ni con -a.", 1, "automatizar cron no interactivo flags"],
+["CPInfo y core dumps", "cpinfo -a", "Obliga a buscar una versión nueva de cpinfo. Por defecto lo hace una vez por semana. No se combina con -d ni con -i. Después recoge el cpinfo.", 1, "actualizar update flags"],
+["CPInfo y core dumps", "cpinfo -T 600 -z -D -o /var/log/cpinfo_gw1", "Da más tiempo a cada comando que ejecuta (-T, en segundos). Por defecto son 300; con 0 no hay límite.", 1, "timeout tarda se corta flags"],
+["CPInfo y core dumps", "cpinfo -V 7 -z -D -o /var/log/cpinfo_gw1", "Incluye los días de historial de CPView que indiques (-V). Con 0 no lo incluye. -N vuelve al último día, que es lo normal.", 1, "cpview historico dias rendimiento flags"],
+["CPInfo y core dumps", "cpinfo -n -f /var/log/captura.pcap -s 28-123456789 -u usuario@example.com", "Sube un archivo suelto (-f) sin crear un cpinfo (-n). Admite varios, separados por espacios. Con -w lee la lista desde un archivo de texto.", 0, "subir upload captura core dump archivo flags"],
+["CPInfo y core dumps", "cpinfo -z -o /var/log/cpinfo_gw1 -s 28-123456789 -u usuario@example.com -e \"usuario@example.com;otro@example.com\"", "Avisa por correo del resultado de la subida (-e). Pon las direcciones entre comillas y separadas por punto y coma.", 1, "correo aviso notificar flags"],
+["CPInfo y core dumps", "cpinfo -z -o /var/log/cpinfo_gw1 -s 28-123456789 -K 123456789000", "Se identifica con el CK de la licencia (-K) en vez de con tu usuario. Son los caracteres que siguen a CK- en cplic print.", 1, "certificate key licencia flags"],
+["CPInfo y core dumps", "cpinfo -R", "Borra los cpinfo guardados en la carpeta personal del usuario actual.", 1, "limpiar espacio disco borrar flags"],
+["CPInfo y core dumps", "show core-dump status", "Gaia Clish. Indica si se guardan los core dumps. Mira también show core-dump total y show core-dump per_process.", 0, "coredump core dump proceso caido crash"],
+["CPInfo y core dumps", "set core-dump enable", "Gaia Clish. Los activa sin reiniciar. Termina con save config. Para quitarlos: set core-dump disable.", 0, "coredump core dump activar crash"],
+["CPInfo y core dumps", "set core-dump total 15000", "Gaia Clish. Espacio máximo en MB. Al llenarse, borra el más antiguo. Termina con save config.", 1, "coredump core dump limite espacio disco"],
+["CPInfo y core dumps", "set core-dump per_process 2", "Gaia Clish. Cuántos guarda de cada proceso (2 por defecto). Termina con save config.", 0, "coredump core dump limite"],
+["CPInfo y core dumps", "ls -lht /var/log/dump/usermode/", "Core dumps de procesos, del más nuevo al más antiguo. El nombre empieza por el proceso que falló.", 0, "coredump core dump usermode crash proceso caido"],
+["CPInfo y core dumps", "ls -lht /var/log/crash/", "Volcados del kernel (vmcore), en una carpeta por fecha. Aparecen cuando el equipo se reinicia por un fallo.", 0, "vmcore kernel panic reinicio inesperado crash coredump"],
+["CPInfo y core dumps", "grep cdm /config/db/initial; cat /etc/coredump/cdm.conf", "Compara la configuración guardada con la que se aplica. Los valores deben coincidir.", 0, "coredump core dump no se genera"],
+["Licencias", "cplic print", "Licencias instaladas en este equipo y cuándo caducan. En un gateway, tanto locales como centrales.", 0, "licencia caducada caducidad expiration trial"],
+["Licencias", "cplic print -x", "Añade la firma, que necesitas para borrar una licencia.", 0, "licencia firma signature"],
+["Licencias", "cplic print -t", "Indica si cada licencia es central o local.", 0, "licencia tipo central local"],
+["Licencias", "cplic print -n -p | tr ' ' '\\n' | sort -u", "Todas las funciones que cubren tus licencias, una por línea.", 0, "licencia blade features funciones"],
+["Licencias", "cplic check -t 31122027 identity", "Comprueba si una función tendrá licencia en una fecha (ddmmaaaa). Los nombres salen con cplic print -p. Sin -t, mira hoy.", 0, "licencia caduca futuro blade renovar"],
+["Licencias", "cplic put -l /home/admin/licencia.lic", "Instala una licencia local desde un archivo. El User Center también te da el comando cplic put ya completo.", 1, "instalar añadir licencia nueva"],
+["Licencias", "cplic put -c -l /home/admin/licencia.lic", "Solo la revisa: que la IP sea la de este equipo y la firma sea válida. No la instala.", 0, "validar comprobar licencia ip firma"],
+["Licencias", "cplic del FIRMA", "Borra una licencia de este equipo. La firma sale con cplic print -x. Si era la única que cubría una función, deja de funcionar.", 2, "quitar eliminar licencia vieja evaluacion"],
+["Licencias", "cplic db_print -all -a", "En el Management: licencias del repositorio y a qué gateway están asignadas.", 0, "licencia repositorio central asignada"],
+["Licencias", "cplic get -all", "En el Management: trae las licencias de todos los gateways y actualiza el repositorio.", 0, "licencia sincronizar repositorio"],
+["Licencias", "cplic db_add -l /home/admin/licencia.lic", "En el Management: añade la licencia al repositorio. Las locales se asignan solas por IP; las centrales, a mano.", 0, "licencia repositorio añadir central"],
+["Licencias", "cplic put gw1 -l /home/admin/licencia.lic", "En el Management: asigna la licencia a ese gateway y actualiza el repositorio.", 1, "licencia central asignar attach remoto"],
+["Licencias", "cplic del gw1 FIRMA", "En el Management: quita una licencia central de ese gateway. Sigue en el repositorio.", 2, "licencia central desasignar detach"],
+["Licencias", "cplic db_rm FIRMA", "En el Management: la borra del repositorio. Antes hay que quitarla del gateway con cplic del.", 1, "licencia repositorio borrar"],
+["Licencias", "contract_util update", "En el Management: descarga los contratos desde tu cuenta del User Center. Con -proxy IP:puerto si sales por proxy.", 0, "contrato servicio renovar user center"],
+["Licencias", "contract_util mgmt", "En el Management: reparte los contratos a los gateways.", 0, "contrato servicio gateway enviar"],
+["Licencias", "contract_util verify", "En el Management: explica si el contrato permite actualizar.", 0, "contrato actualizar upgrade"],
+["Licencias", "cplic contract put -o /home/admin/ServiceContract.xml", "Instala a mano un archivo de contratos. Con -o sobrescribe el que haya. Úsalo si no hay internet.", 1, "contrato offline sin internet"],
 ];
 // Tareas por solución: [grupo, tarea, ruta o comando, explicación, página de la guía, palabras de búsqueda]
 const P=[
+{"id": "maestro", "nom": "Maestro", "alias": "Quantum Maestro Orchestrator MHO Scalable Platforms", "nota": "Une varios gateways en un solo sistema que crece.", "guia": "R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Content/Topics-SPG/Maestro/Working-with-Maestro.htm", "base": "R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Content/Topics-SPG/", "g": {"P": "Puesta en marcha", "O": "Security Groups", "I": "Operación e incidencias"}, "f": [["P", "Entender las piezas", "Orchestrator (MHO) · Security Group · Miembros", "El Orchestrator reparte el tráfico entre los appliances. Un Security Group es un conjunto de appliances que el Management ve como un solo gateway. Uno de ellos, el SMO, hace las tareas de gestión.", "Common/SMO-and-Policies.htm", "concepto que es smo sgm mho arquitectura"],
+["P", "Crear un Security Group", "Gaia Portal del Orchestrator > Orchestrator Management > Security Groups", "Asigna appliances, puertos Uplink y una interfaz de gestión, y aplica. Hazlo en un solo Orchestrator: se sincronizan. Los appliances se reinician al aplicar.", "Maestro/Configuring-Security-Groups-Workflow.htm", "alta crear nuevo sg appliance uplink"],
+["P", "Instalar las licencias", "Security Group > cplic put", "Los Orchestrators no necesitan licencia. Cada appliance sí: una de gateway, con la IP del Security Group y la MAC de su puerto Mgmt. Se instalan en el SMO.", "Maestro/License-Installation.htm", "licencia mac cplic smo"],
+["P", "Elegir el reparto del tráfico", "show distribution configuration", "Por defecto se configura solo. El modo User reparte por IP de destino y Network por IP de origen. Cámbialo solo con un motivo claro.", "Common/Working-with-Distribution-Mode.htm", "distribution mode balanceo user network general"],
+["O", "Mezclar modelos de appliance", "set smo security-group sgm-weight", "Solo valen ciertas combinaciones: míralas en el sk162373. Desactiva antes SMO Image Cloning y reparte la carga con pesos.", "Maestro/SGM-Weights.htm", "mix and match pesos weight modelo distinto"],
+["O", "Añadir appliances automáticamente", "Auto-Scaling", "Suma appliances de reserva cuando se cumplen las condiciones que definas. Pide el mismo modelo en todo el grupo y SMO Image Cloning activado.", "Maestro/Auto-Scaling.htm", "autoscaling scale unit crecer"],
+["O", "Gestionar los puertos", "Gaia Portal del Orchestrator > Orchestrator Management > Ports", "Página nueva en R82: estado, transceptor, MTU y tráfico de cada puerto. También enciende el LED para localizarlo.", "Maestro/Managing-Orchestrator-Ports.htm", "puerto uplink downlink qsfp mtu transceiver"],
+["O", "Política distinta entre miembros", "asg_blade_config pull_config", "Los miembros copian la política del SMO. Si uno se queda atrás, ejecútalo en ese miembro desde Gaia gClish y después reinícialo o sigue la alternativa de la guía.", "Common/Policy-Management-on-Security-Group-Members.htm", "politica no coincide sincronizar policy"],
+["O", "Cambiar la prioridad de sitio (Dual Site)", "Security Group > Gaia gClish > Primary Up > site_priority", "Elige qué sitio (antes, chassis) es el primario. La prioridad solo decide en modo Primary Up. Se configura en cada Security Group, no en el Orchestrator. Tienes los pasos en Guías.", "CLI/set-cluster-configuration-high-availability.htm", "dual site chassis sitio sede prioridad primario failover cambiar chassis_priority site_priority"],
+["I", "Entrar en un miembro concreto", "member 1 3", "Desde el Orchestrator: Security Group 1, miembro 3. Dentro del Security Group usa sitio_miembro, por ejemplo member 1_3.", "Maestro/Connecting-to-Specific-Security-Group-Member.htm", "conectar ssh sgm acceder"],
+["I", "Diagnosticar por capas", "Security Group > modo Expert", "Tabla oficial con el comando adecuado para cada capa, del cable a la aplicación.", "Common/General-Diagnostic-in-Security-Groups.htm", "troubleshooting osi problema"],
+["I", "Recoger datos para soporte", "hcp · cpinfo · orch_info", "hcp y cpinfo, en el Security Group. orch_info, en el Orchestrator. Consulta la categoría CPInfo y core dumps en Comandos.", "Common/Collecting-System-Information.htm", "caso soporte cpinfo hcp"],
+["I", "Parchear los Orchestrators", "Gaia Portal del Orchestrator > CPUSE", "Ve de uno en uno: el Orchestrator no pasa tráfico desde que empieza hasta que vuelve del reinicio. Todos deben acabar con el mismo Take.", "Maestro/Installing-Uninstalling-Hotfix-on-MHO.htm", "jumbo hotfix take mho actualizar"],
+["I", "Parchear el Security Group", "Security Group > CPUSE por grupos", "Divide los miembros en dos grupos y parchea uno mientras el otro lleva el tráfico. Así se mantienen las conexiones.", "Common/Installing-Uninstalling-Hotfix-on-Security-Group-Members.htm", "jumbo hotfix take sgm actualizar"],
+["I", "Actualizar a R82 sin corte", "Management > Orchestrators > Security Groups", "Respeta ese orden. La versión del Orchestrator debe ser igual o superior a la del Security Group. Con dos Orchestrators, las interfaces deben ir en bond.", "Maestro/Upgrading-Maestro-Zero-Downtime-MVC.htm", "upgrade zero downtime mvc version"],
+["I", "Sustituir un Orchestrator", "sk174202", "El procedimiento cambia según la versión y si el averiado aún responde. No vale el backup de otro Orchestrator.", "Maestro/RMA-of-MHO.htm", "rma averiado cambiar mho"]], "c": [["En el Orchestrator", "orch_stat", "Resumen de puertos, Security Groups y miembros. No aparece en la guía de R81.20.", 0, "estado mho puertos"],
+["En el Orchestrator", "orch_stat -p", "Solo los puertos: estado, tipo e interfaz.", 0, "puerto link down uplink downlink"],
+["En el Orchestrator", "orch_stat -l", "Estado de los LAG (bonds).", 0, "lag bond lacp"],
+["En el Orchestrator", "orch_stat -t", "Security Groups y sus miembros.", 0, "topologia miembros"],
+["En el Orchestrator", "orch_stat -D sg 1", "Paquetes descartados en el Security Group 1. Para un puerto: orch_stat -D port 1/5/1.", 0, "drops discard descartes perdida"],
+["En el Orchestrator", "show maestro security-group id 1", "Gaia Clish. Miembros, puertos y gestión de ese Security Group.", 0, "configuracion sg"],
+["En el Orchestrator", "show maestro port 1/5/1 optic-info", "Gaia Clish. Datos del transceptor. El puerto se escribe Orchestrator/puerto/subpuerto.", 0, "sfp transceiver optica fibra"],
+["En el Orchestrator", "show maestro security-group verify-new-config", "Gaia Clish. Enseña los cambios pendientes antes de aplicarlos. Ejecútalo siempre primero.", 0, "pendiente cambios verificar"],
+["En el Orchestrator", "set maestro security-group apply-new-config", "Gaia Clish. Aplica los cambios pendientes. Reinicia los appliances que añadas o quites.", 2, "aplicar cambios reinicio"],
+["En el Orchestrator", "delete maestro security-group new-config", "Gaia Clish. Descarta los cambios que aún no has aplicado.", 0, "cancelar descartar cambios"],
+["En el Orchestrator", "orchd status", "Estado del servicio principal. Si está parado, no pasa tráfico por ese Orchestrator.", 0, "servicio daemon caido"],
+["En el Orchestrator", "orchd restart", "Reinicia el servicio principal. Corta el tráfico de ese Orchestrator hasta que vuelve.", 2, "servicio daemon reiniciar"],
+["En el Orchestrator", "orch_info -f /var/log/orch_info.tgz", "Recoge el diagnóstico del Orchestrator para soporte. No aparece en la guía de R81.20.", 0, "soporte caso diagnostico cpinfo"],
+["En el Security Group", "asg stat -v", "Estado detallado de los miembros y sitios.", 0, "estado miembros sgm down salud"],
+["En el Security Group", "asg stat -i tasks", "Qué miembro es el SMO y quién lleva cada tarea.", 0, "smo lacp dr manager"],
+["En el Security Group", "asg monitor", "Lo mismo que asg stat, en directo. Se para con Ctrl+C.", 0, "estado directo tiempo real"],
+["En el Security Group", "insights", "Panel en directo del Security Group. R82 y posteriores. Necesita una ventana de 190 columnas.", 0, "panel rendimiento cpu salud"],
+["En el Security Group", "show cluster info overview", "Gaia gClish, R82 y posteriores. Cambia overview por cpu, interfaces, throughput, policy o pnotes.", 0, "rendimiento cpu trafico pnote"],
+["En el Security Group", "asg perf -v -p", "Rendimiento por miembro. Solo en la guía de R81.20; después, usa insights. Se sale con la tecla e.", 0, "rendimiento cpu carga throughput"],
+["En el Security Group", "asg diag verify", "Revisión general. Solo en la guía de R81.20; después, usa hcp.", 0, "salud revision diagnostico verifiers"],
+["En el Security Group", "hcp -m all -r all", "Revisión completa con informe (HealthCheck Point).", 1, "salud revision diagnostico informe"],
+["En el Security Group", "g_all uptime", "Ejecuta un comando en todos los miembros activos. Con -b 1_1,1_3 eliges cuáles.", 0, "todos miembros global ejecutar"],
+["En el Security Group", "g_allc fw ver", "Igual, pero solo muestra las diferencias entre miembros.", 0, "comparar diferencias todos miembros"],
+["En el Security Group", "g_fw ctl zdebug + drop", "Drops de todos los miembros a la vez. Páralo con Ctrl+C.", 1, "drop bloqueo descarta"],
+["En el Security Group", "g_tcpdump -mcap -w /var/log/captura.pcap -nni eth1-05 host 192.0.2.10", "Captura en todos los miembros y lo une en un archivo. Se lee con g_tcpdump -view -r.", 1, "captura paquetes sniffer pcap"],
+["En el Security Group", "asg_conns", "Conexiones por miembro y total.", 0, "conexiones reparto balanceo"],
+["En el Security Group", "asg policy verify -a", "Comprueba que todos los miembros tienen la misma política.", 0, "politica distinta sincronizar"],
+["En el Security Group", "asg_provision", "Compara versiones y hotfix entre miembros. No aparece en la guía de R81.20.", 0, "version hotfix distinta miembros"],
+["En el Security Group", "asg_license_verifier -v", "Revisa las licencias de todos los miembros.", 0, "licencia caducada"],
+["En el Security Group", "core_dump_verifier -a -v", "Lista los core dumps de todos los miembros, también los caídos. Con -c borra los de procesos y con -k los del kernel. No aparece en la guía de R81.20.", 0, "coredump crash proceso caido vmcore"],
+["En el Security Group", "asg log --file audit", "Registro de cambios hechos en el Security Group.", 0, "auditoria quien cambio historial"],
+["En el Security Group", "g_clusterXL_admin -b 1_3 down", "Saca un miembro del tráfico; los demás asumen su carga. Para devolverlo: up en lugar de down.", 1, "mantenimiento apagar miembro sgm"],
+["Dual Site (Security Group)", "asg stat -v", "Qué sitio está Active y la nota (grade) de cada uno. Gana el de nota más alta.", 0, "dual site chassis sitio sede prioridad primario failover grade activo standby"],
+["Dual Site (Security Group)", "show cluster configuration high-availability mode", "Gaia gClish, R82 y posteriores. Modo actual: 0 = Active Up (sin sitio primario), 1 = Primary Up, 3 = VSLS (solo VSX).", 0, "dual site chassis sitio sede prioridad primario failover modo"],
+["Dual Site (Security Group)", "set cluster configuration high-availability mode 1", "Gaia gClish, R82 y posteriores. Activa Primary Up: manda el sitio con prioridad. Con 0 no hay sitio primario y la prioridad no decide. Puede mover el tráfico de sitio.", 1, "dual site chassis sitio sede prioridad primario failover modo primary up"],
+["Dual Site (Security Group)", "set cluster configuration high-availability vs site_priority 2", "Gaia gClish, R82 y posteriores. Da la prioridad al sitio 2. Con Primary Up, el tráfico puede pasar a ese sitio. La referencia de comandos lo escribe con los dos sitios: \"2 1\".", 1, "dual site chassis sitio sede prioridad primario failover cambiar"],
+["Dual Site (Security Group)", "show chassis high-availability mode", "Gaia gClish, R81.20. Modo actual, con los mismos números que en R82.", 0, "dual site chassis sitio sede prioridad primario failover modo"],
+["Dual Site (Security Group)", "set chassis high-availability mode 1", "Gaia gClish, R81.20. Activa Primary Up. Puede mover el tráfico de sitio.", 1, "dual site chassis sitio sede prioridad primario failover modo primary up"],
+["Dual Site (Security Group)", "set chassis high-availability vs chassis_priority 2", "Gaia gClish, R81.20. Da la prioridad al sitio 2. Con Primary Up, el tráfico puede pasar a ese sitio.", 1, "dual site chassis sitio sede prioridad primario failover chassis_priority cambiar"],
+["Dual Site (Security Group)", "cluster_site_admin -c 1 down", "R82 y posteriores. Failover manual: apaga el sitio 1 y el tráfico pasa al 2. Comprueba antes que el 2 está sano. Para devolverlo: up en lugar de down.", 2, "dual site chassis sitio sede prioridad primario failover manual apagar"],
+["Dual Site (Security Group)", "chassis_admin -c 1 down", "R81.20. Failover manual: apaga el sitio 1 y el tráfico pasa al 2. Para devolverlo: up en lugar de down.", 2, "dual site chassis sitio sede prioridad primario failover manual apagar"],
+["Dual Site (Security Group)", "set cluster configuration high-availability failover 50", "Gaia gClish, R82 y posteriores. Diferencia mínima de nota entre sitios para que haya failover; 50 es un ejemplo. En R81.20: set chassis high-availability failover.", 1, "dual site chassis sitio sede prioridad primario failover grade diferencia umbral"],
+["Dual Site (Security Group)", "set cluster configuration high-availability freeze_interval 30", "Gaia gClish, R82 y posteriores. Espera antes de otro failover. En Primary Up y VSLS, escribe la quinta parte: 30 equivale a 150 segundos, que es lo normal.", 1, "dual site chassis sitio sede prioridad primario failover espera flapping"],
+["Dual Site (Security Group)", "set cluster vsls system primary_site 2", "Gaia gClish, R82 y posteriores. Solo en VSX con VSLS: sitio primario de los Virtual Systems. Con 0 lo decide el sistema.", 1, "dual site chassis sitio sede prioridad primario failover vsx vsls virtual system"]]},
 {
 "id": "endpoint",
 "nom": "Harmony Endpoint",
@@ -893,9 +997,11 @@ function productos(){
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   for(const p of P){
     const x=p.f.filter(a=>w.every(z=>norm([p.nom,p.alias,...a.slice(1,4),a[5]].join(' ')).includes(z)));
-    total[p.id]=x.length;
+    const cs=(p.c||[]).filter(c=>w.every(z=>norm([p.nom,p.alias,...c.slice(0,3),rell(c[1]),c[4],R[c[3]]].join(' ')).includes(z)));
+    total[p.id]=x.length+cs.length;
     $('l-'+p.id).innerHTML=Object.keys(G).map(k=>{const y=x.filter(a=>a[0]===k);
-      return y.length?`<h3>${G[k]}</h3><div class="tareas">${y.map(a=>`<article><h4>${esc(a[1])}</h4>${ruta(a[2])}<p>${esc(a[3])}</p><a href="${DOC}${p.base}${a[4]}" target="_blank" rel="noopener" aria-label="Guía oficial: ${esc(a[1])}">Guía oficial</a></article>`).join('')}</div>`:''}).join('');
+      return y.length?`<h3>${(p.g||G)[k]}</h3><div class="tareas">${y.map(a=>`<article><h4>${esc(a[1])}</h4>${ruta(a[2])}<p>${esc(a[3])}</p><a href="${DOC}${p.base}${a[4]}" target="_blank" rel="noopener" aria-label="Guía oficial: ${esc(a[1])}">Guía oficial</a></article>`).join('')}</div>`:''}).join('')
+      +[...new Set(cs.map(c=>c[0]))].map(g=>`<h3>Comandos: ${esc(g.replace(/^En /,'en '))}</h3>`+cs.filter(c=>c[0]===g).map(fila).join('')).join('');
   }
 }
 // Vistas: el menú lateral cambia el # de la dirección; al buscar se muestran todos los resultados juntos.
@@ -935,8 +1041,9 @@ function lista(){
   const r=C.filter(c=>(cat==='Todos'||c[0]===cat)&&w.every(x=>norm(c.slice(0,5).join(' ')+' '+rell(c[1])+' '+R[c[3]]).includes(x)));
   total.comandos=r.length;
   $('cuenta').textContent=r.length?`${r.length} ${r.length===1?'comando':'comandos'}. Ejecútalos en modo Expert, salvo los de Actualizaciones y los que indican Gaia Clish.`:'Sin resultados. Prueba con una sola palabra o con otra categoría.';
-  $('lista').innerHTML=r.map(c=>`<div class="cmd"><div><code>${esc(rell(c[1]))}</code><p>${esc(rell(c[2]))}${c[5]?' <span class="dim">(sin contrastar)</span>':''}</p></div><span class="risk r${c[3]}">${R[c[3]]}</span><button type="button" data-c="${esc(rell(c[1]))}">Copiar</button></div>`).join('');
+  $('lista').innerHTML=r.map(fila).join('');
 }
+function fila(c){return `<div class="cmd"><div><code>${esc(rell(c[1]))}</code><p>${esc(rell(c[2]))}${c[5]?' <span class="dim">(sin contrastar)</span>':''}</p></div><span class="risk r${c[3]}">${R[c[3]]}</span><button type="button" data-c="${esc(rell(c[1]))}">Copiar</button></div>`}
 function pintaCats(){$('cats').innerHTML=cats.map(c=>`<button type="button" data-k="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}
 
 const ip4=s=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s)&&s.split('.').every(n=>+n<256);
@@ -1521,7 +1628,149 @@ pdp monitor ip 192.0.2.10
 # - La red de casa usa las mismas IP que la oficina
 # - Va por nombre y no por IP: revisa el DNS de Office Mode
 # - Se solapan los dominios de cifrado
-vpn overlap_encdom communities`]];
+vpn overlap_encdom communities`],
+["Preparar un caso para soporte (cpinfo)",`# 1. Mira la carga. No sigas si algún núcleo pasa del 70 %
+top
+
+# 2. Comprueba que hay sitio en /var/log
+df -h /var/log
+
+# 3. Anota versión y hotfix
+cpinfo -y all
+
+# 4. Recoge el cpinfo sin subirlo. Repite en cada gateway afectado y en el Management
+cpinfo -z -D -o /var/log/cpinfo_$(hostname)
+ls -lh /var/log/cpinfo_*
+
+# 5. Súbelo al caso. Pide la contraseña del User Center
+cpinfo -n -f /var/log/cpinfo_$(hostname).info.gz -s 28-123456789 -u usuario@example.com
+
+# 6. Añade a la descripción del caso:
+# - Hora exacta del fallo y zona horaria
+# - Qué cambió antes y a quién afecta
+# - IP de origen, IP de destino y puerto
+
+# Si la subida falla, el equipo necesita DNS y salida por TCP 443
+
+# 7. Limpieza, cuando soporte confirme que lo tiene
+rm -i /var/log/cpinfo_$(hostname).info.gz`],
+["Un proceso se cae o el equipo se reinicia (core dump)",`# 1. Busca procesos con reinicios recientes (mira START_TIME y #START)
+cpwd_admin list
+
+# 2. Busca core dumps. El nombre empieza por el proceso
+ls -lht /var/log/dump/usermode/
+# Si el equipo se reinició solo, mira también los del kernel
+ls -lht /var/log/crash/
+
+# 3. Mira qué pasó a esa hora
+grep -iE "segfault|panic|out of memory|core" /var/log/messages*
+
+# 4. Si no hay ninguno, actívalos y espera a que se repita. No hace falta reiniciar
+clish -c "show core-dump status"
+clish -c "set core-dump enable"
+clish -c "save config"
+# Con menos de 200 MB libres en /var/log no se crean, y se borran los que haya
+df -h /var/log
+
+# 5. Copia el archivo antes de que otro más nuevo lo sustituya
+mkdir -p /var/log/caso
+cp -p /var/log/dump/usermode/NOMBRE.core.gz /var/log/caso/
+
+# 6. Súbelo al caso, junto con un cpinfo
+cpinfo -n -f /var/log/caso/NOMBRE.core.gz -s 28-123456789 -u usuario@example.com
+
+# Un core dump es memoria del proceso: puede llevar datos personales
+# El análisis lo hace soporte. Comprueba antes si tu Take ya corrige el fallo`],
+["Una licencia ha caducado o no aparece",`# 1. Mira qué hay instalado y cuándo caduca
+cplic print -x
+
+# 2. Comprueba que la IP de la licencia es la de este equipo
+# Las locales llevan la IP del gateway; las centrales, la del Management
+
+# 3. Comprueba la hora: una fecha mala las da por caducadas
+date
+
+# 4. En el Management: compara con el repositorio
+cplic get -all
+cplic db_print -all -a
+
+# 5. En el Management: actualiza los contratos y repártelos
+contract_util update
+contract_util mgmt
+
+# 6. Si has renovado, descarga la licencia del User Center y revísala antes
+cplic put -c -l /home/admin/licencia.lic
+cplic put -l /home/admin/licencia.lic
+
+# 7. Comprueba el resultado e instala la política
+cplic print
+
+# No borres la licencia vieja hasta ver la nueva en marcha
+# Cuando una licencia caduca, sus funciones dejan de trabajar`],
+["Maestro: un miembro está DOWN",`# En el Security Group, modo Expert
+# 1. Qué miembro falla y si lo apagó alguien: DOWN (admin) es manual
+asg stat -v
+asg log --file audit --tail 20
+
+# 2. Quién es el SMO ahora
+asg stat -i tasks
+
+# 3. Entra en el miembro que falla (sitio_miembro) y mira el motivo
+member 1_3
+cphaprob state
+cphaprob -l list
+cpwd_admin list
+exit
+
+# 4. Compara política y versiones con el resto
+asg policy verify -a
+# asg_provision no aparece en la guía de R81.20
+asg_provision
+
+# 5. Si no puedes entrar, revisa cables y puertos desde el Orchestrator
+orch_stat -p
+orch_stat -t
+
+# 6. Si estaba apagado a mano y ya está bien, devuélvelo
+g_clusterXL_admin -b 1_3 up
+asg monitor
+
+# Este comando no levanta un miembro caído por un fallo real`],
+["Maestro: cambiar la prioridad de sitio (Dual Site)",`# En cada Security Group. Hazlo en ventana: el tráfico puede cambiar de sitio
+# Sintaxis para {v}. Los comandos cambian entre R81.20 y R82
+
+# 1. Modo Expert: comprueba que los dos sitios están sanos y cuál está Active
+asg stat -v
+
+# 2. Entra en Gaia gClish y apunta el modo actual, por si hay que volver
+gclish
+${v==='R81.20'?'show chassis high-availability mode':'show cluster configuration high-availability mode'}
+# 0 = Active Up: no hay sitio primario, se queda el que esté activo
+# 1 = Primary Up: manda el sitio con prioridad
+# 3 = VSLS: solo en VSX
+
+# 3. Da la prioridad al sitio que quieras (aquí, el 2)
+${v==='R81.20'?'set chassis high-availability vs chassis_priority 2':`set cluster configuration high-availability vs site_priority 2
+# Si no lo acepta, prueba con los dos sitios en orden: "2 1"`}
+
+# 4. Si el modo no era 1, actívalo. Sin él, la prioridad no decide
+${v==='R81.20'?'set chassis high-availability mode 1':'set cluster configuration high-availability mode 1'}
+
+# 5. Comprueba el cambio. Puede tardar: por defecto espera 150 segundos
+asg monitor
+
+# Si no cambia, compara las notas (grade) de los sitios en asg stat -v
+# Un sitio con más nota gana aunque no tenga la prioridad
+
+# Para volver atrás: la prioridad anterior y el modo que apuntaste
+
+# En VSX, hazlo en el contexto de cada Virtual System
+set virtual-system 4
+
+# Si solo quieres mover el tráfico un rato, sin tocar la prioridad (modo Expert):
+${v==='R81.20'?'chassis_admin':'cluster_site_admin'} -c 1 down
+# Y para devolver el sitio:
+${v==='R81.20'?'chassis_admin':'cluster_site_admin'} -c 1 up`]];
 // Grupo y palabras de búsqueda de cada guía, en el mismo orden.
 const GM=[["VPN", "tunel caida ike ipsec"],
 ["Red y NAT", "bloqueo drop no pasa"],
@@ -1545,7 +1794,12 @@ const GM=[["VPN", "tunel caida ike ipsec"],
 ["Red y NAT", "traduccion proxy arp publicar servidor estatico hide manual automatico"],
 ["Red y NAT", "nat hide failure no available ports exhausted pool puertos agotados"],
 ["VPN", "acceso remoto remote access cliente endpoint security vpn site is not responding autenticacion mobile"],
-["VPN", "acceso remoto remote access office mode sin acceso red interna pool"]];
+["VPN", "acceso remoto remote access office mode sin acceso red interna pool"],
+["Copias y actualizaciones", "soporte caso ticket service request cpinfo subir"],
+["Rendimiento y clúster", "coredump crash proceso caido reinicio vmcore kernel panic segfault"],
+["Management y logs", "licencia contrato caducada expired trial evaluacion blade renovar cplic"],
+["Rendimiento y clúster", "maestro sgm security group miembro caido orchestrator mho"],
+["Rendimiento y clúster", "maestro dual site chassis sitio sede prioridad primario primary up failover site_priority chassis_priority"]];
 // Artículos de Check Point por guía: [número, título, pide cuenta]
 const SK=[
 [['sk180488','How to collect a debug for VPN issues',1],['sk97638','Check Point Processes and Daemons']],
@@ -1570,7 +1824,12 @@ const SK=[
 [["sk30197", "Configuring Proxy ARP for Manual NAT", 1], ["sk60343", "How to Troubleshoot NAT-related Issues", 1], ["sk172933", "NAT FAQ", 1]],
 [["sk156852", "NAT Hide failure: there are currently no available ports"], ["sk140432", "NAT Hide failure appears in SmartLog", 1], ["sk165153", "GNAT (Global NAT) port allocation feature", 1]],
 [["sk128652", "Troubleshooting \"site is not responding\" Issues"], ["sk180657", "\"Client is not compatible with the connected gateway\"", 1], ["sk183415", "Remote Access VPN site creation failed", 1]],
-[["sk14496", "How to check the names of remote access users"], ["sk33853", "How to use the \"vpn tu\" command"]]];
+[["sk14496", "How to check the names of remote access users"], ["sk33853", "How to use the \"vpn tu\" command"]],
+[["sk92739", "The CPInfo utility"]],
+[["sk92764", "Core Dump Manager (CDM) for User Mode core dump files"], ["sk98186", "How to analyze a kernel crash", 1]],
+[["sk169692", "License, Contract, and Package Management"], ["sk11054", "Check Point License Guide"], ["sk33089", "What is a Service Contract File?"]],
+[["sk147853", "Quantum Maestro Frequently Asked Questions (FAQ)"]],
+[["sk147853", "Quantum Maestro Frequently Asked Questions (FAQ)"]]];
 const enlaces=a=>a.length?`<p class="dim">Artículos: ${a.map(([n,x,c])=>`<a href="https://support.checkpoint.com/results/sk/${n}" target="_blank" rel="noopener">${n}</a> ${esc(x)}${c?' (pide cuenta)':''}`).join(' · ')}</p>`:'';
 const abiertas=new Set([0]);let buscando=false;
 function pintaGuias(){
@@ -1604,14 +1863,14 @@ $('q').addEventListener('input',()=>{if(cat!=='Todos'){cat='Todos';pintaCats()}l
 $('menu').addEventListener('click',e=>{if(!e.target.closest('a')||!$('q').value)return;$('q').value='';lista();pintaGuias();productos();vista()});
 addEventListener('hashchange',()=>{vista();scrollTo(0,0)});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.k;for(const x of $('cats').children)x.setAttribute('aria-pressed',x===b);lista()});
-$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(b)copiar(b.dataset.c,b)});
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('.cmd button');if(b)copiar(b.dataset.c,b)});
 $('ver').addEventListener('change',()=>{put('cp-ver',$('ver').value);lista();pintaGen();pintaGuias();vista()});
 $('gen').addEventListener('input',pintaGen);$('gen').addEventListener('submit',e=>e.preventDefault());
 $('g-b').addEventListener('click',()=>copiar($('g-c').textContent,$('g-b')));
 $('n').value=get('cp-notas')||'';
 $('n').addEventListener('input',()=>$('n-e').textContent=put('cp-notas',$('n').value)?'Guardado.':'No se pudo guardar en este navegador.');
-$('datos').addEventListener('input',()=>{leeDatos();lista();pintaGuias();vista()});
-$('d-b').addEventListener('click',()=>{for(const [id] of DATOS)$(id).value='';leeDatos();lista();pintaGuias();vista()});
+$('datos').addEventListener('input',()=>{leeDatos();lista();pintaGuias();productos();vista()});
+$('d-b').addEventListener('click',()=>{for(const [id] of DATOS)$(id).value='';leeDatos();lista();pintaGuias();productos();vista()});
 for(const [id] of DATOS)try{$(id).value=sessionStorage.getItem(id)||''}catch{}
 leeDatos();pintaCats();lista();pintaGen();pintaGuias();productos();vista();
 }

@@ -1,0 +1,9 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: chuleta-checkpoint
+    restart: unless-stopped
+    ports:
+      - "4500:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro

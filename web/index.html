@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuleta Check Point</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121a);--ink:light-dark(#1d1420,#f1eaf0);--dim:light-dark(#655b68,#b1a5b3);
+--line:light-dark(#ddd5de,#3b323e);--soft:light-dark(#f6f1f5,#221b25);--top:light-dark(#5c1143,#3a0d2c);--acc:light-dark(#a3126c,#ff8cc8);
+--ok:light-dark(#1b6640,#7fd6a4);--mid:light-dark(#855000,#f3bd62);--bad:light-dark(#b01f1f,#ff9a92)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+#menu{background:var(--top);color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 14px}
+#menu a{color:#fff}
+.marca{padding:0 10px 8px}
+.marca a{font-size:14px}
+h1{margin:4px 0 0;font-size:26px;line-height:1.1}
+nav h2{margin:22px 10px 6px;font-size:14px;font-weight:500;color:#e9c6dc}
+nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 10px;border-radius:8px;text-decoration:none}
+nav a:hover{background:#ffffff1f}
+nav a[aria-current]{background:#fff;color:#5c1143!important;font-weight:600}
+nav b{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{padding:0 clamp(16px,4vw,56px) 40px;max-width:1240px;width:100%}
+.barra{position:sticky;top:0;z-index:1;display:flex;gap:16px;align-items:center;padding:16px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.barra input{flex:1}
+.barra label{display:flex;align-items:center;gap:8px;flex:none}
+.barra select{width:auto}
+#datos{border-top:0;border-bottom:1px solid var(--line);padding:6px 0 10px}
+#datos summary{font-size:16px}
+[aria-invalid=true]{border-color:var(--bad)}
+#res{margin:20px 0 0;font-size:18px;font-weight:600}
+section{scroll-margin-top:260px}
+section h2{margin:28px 0 12px;font-size:32px;line-height:1.1}
+h3{margin:26px 0 10px;font-size:19px}
+p{max-width:70ch}
+main a{color:var(--acc)}
+.dim{color:var(--dim);font-size:14px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#menu :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.cab{display:flex;align-items:center;gap:20px;margin-top:24px;padding:24px;border-radius:14px;background:var(--top);color:#fff}
+.cab svg{width:56px;height:56px;stroke-width:1.2}
+.cab h2{margin:0}
+.cab p{margin:6px 0 0}
+.cab span{color:#e9c6dc}
+.cab a{margin-left:auto;flex:none;padding:10px 16px;border-radius:8px;background:#fff;color:#5c1143;font-weight:600;text-decoration:none}
+.cab a:focus-visible{outline-color:#fff}
+.tareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
+article{display:flex;flex-direction:column;padding:16px 18px;border:1px solid var(--line);border-radius:12px}
+article h4{margin:0;font-size:17px}
+article p{margin:8px 0}
+article a{margin-top:auto;padding:6px 0;font-size:15px;align-self:start}
+.ruta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:14px}
+.ruta span{padding:2px 8px;border-radius:6px;background:var(--soft);font-weight:600;overflow-wrap:anywhere}
+.ruta i{color:var(--dim);font-style:normal}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) 120px 92px;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.cmd p{margin:4px 0 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:15px}
+code{overflow-wrap:anywhere}
+.cmd code{font-weight:600}
+pre{margin:0;padding:16px;overflow-x:auto;background:var(--soft);border-radius:8px;white-space:pre}
+.risk{font-size:14px;font-weight:600;padding-top:2px}
+.r0{color:var(--ok)}.r1{color:var(--mid)}.r2{color:var(--bad)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:12px 0}
+label{font-size:14px;color:var(--dim)}
+form input,form select{display:block;margin-top:4px;color:var(--ink)}
+.err{color:var(--bad);font-weight:600}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:17px}
+textarea{min-height:300px}
+main>.dim{margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:860px){
+body{display:block}
+#menu{position:static;height:auto;padding:14px 0 10px}
+.marca{padding:0 16px 10px}
+nav{display:flex;overflow-x:auto;gap:4px;padding:3px 16px}
+nav h2{display:none}
+nav a{flex:none;gap:8px}
+.cab{flex-wrap:wrap;gap:12px 16px;padding:20px}
+.cab svg{width:40px;height:40px}
+.cab div{flex:1 1 calc(100% - 60px)}
+.cab a{margin:0}
+}
+@media(max-width:600px){.cmd{grid-template-columns:minmax(0,1fr) 92px}.cmd>div:first-child{grid-column:1/-1}.barra{gap:10px;padding:10px 0}.barra label{font-size:0;gap:0}.barra select{font-size:16px;padding:8px}}
+</style>
+</head>
+<body>
+<header id="menu">
+  <div class="marca"><h1>Chuleta Check Point</h1></div>
+  <nav aria-label="Soluciones">
+    <h2>Quantum Firewall</h2>
+    <a href="#comandos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7 9l3 3-3 3M12 15h5"/></svg><span>Comandos</span><b></b></a>
+    <a href="#generador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Generador</span><b></b></a>
+    <a href="#guias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>Guías paso a paso</span><b></b></a>
+    <a href="#versiones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M4 8l3-4 3 4M14 16l3 4 3-4"/></svg><span>Diferencias de versión</span><b></b></a>
+    <h2>Soluciones</h2>
+    <a href="#endpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H5zM2 19h20"/></svg><span>Harmony Endpoint</span><b></b></a>
+    <a href="#email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span>Harmony Email</span><b></b></a>
+    <a href="#sase"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>Harmony SASE</span><b></b></a>
+    <a href="#workforce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg><span>Workforce AI</span><b></b></a>
+    <h2>Personal</h2>
+    <a href="#notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/></svg><span>Notas</span><b></b></a>
+  </nav>
+</header>
+<main>
+<div class="barra">
+  <input id="q" type="search" placeholder="Busca en todo: vpn caída, aislar, cuarentena…" aria-label="Buscar en todas las soluciones" autocomplete="off">
+  <label id="v-ver">Versión <select id="ver"><option>R81.20</option><option selected>R82</option><option>R82.10</option></select></label>
+</div>
+<details id="datos"><summary>Tus datos <span class="dim" id="d-n"></span></summary>
+  <p class="dim">Escríbelos una vez y aparecerán en los comandos y las guías, listos para copiar. Se borran al cerrar la pestaña.</p>
+  <form onsubmit="return false">
+    <label>IP del equipo<input id="d-ip" placeholder="192.0.2.10" inputmode="decimal" autocomplete="off"></label>
+    <label>IP de destino<input id="d-de" placeholder="198.51.100.20" inputmode="decimal" autocomplete="off"></label>
+    <label>IP del peer VPN<input id="d-pe" placeholder="203.0.113.5" inputmode="decimal" autocomplete="off"></label>
+    <label>Usuario<input id="d-us" placeholder="jperez" autocomplete="off"></label>
+  </form>
+  <p class="err" id="d-e" role="alert"></p>
+  <button type="button" id="d-b">Borrar datos</button>
+</details>
+<p id="res" role="status" hidden></p>
+<section id="comandos">
+  <h2>Comandos</h2>
+  <div id="cats" class="row"></div>
+  <p class="dim" id="cuenta"></p>
+  <div id="lista"></div>
+</section>
+
+<section id="generador">
+  <h2>Generador de comandos</h2>
+  <p>Usa la versión elegida arriba, junto al buscador. Las IP de ejemplo son de documentación: cámbialas por las tuyas.</p>
+  <form id="gen">
+    <label>Herramienta<select id="g-t"><option value="fwm">fw monitor</option><option value="tcp">tcpdump</option><option value="cap">cppcap</option><option value="zd">Ver drops (zdebug)</option><option value="kd">Debug de kernel</option></select></label>
+    <label>IP de origen<input id="g-s" value="192.0.2.10"></label>
+    <label>IP de destino<input id="g-d" value="198.51.100.20"></label>
+    <label>Protocolo<select id="g-p"><option value="6">TCP</option><option value="17">UDP</option><option value="1">ICMP</option><option value="50">ESP</option><option value="0">Cualquiera</option></select></label>
+    <label>Puerto de destino<input id="g-o" inputmode="numeric" value="443"></label>
+    <label>Interfaz (tcpdump y cppcap)<input id="g-i" value="eth0"></label>
+    <label>Guardar en archivo<select id="g-f"><option value="">No, ver en pantalla</option><option value="1">Sí, en /var/log</option></select></label>
+  </form>
+  <p class="err" id="g-e" role="alert"></p>
+  <pre id="g-c"></pre>
+  <div class="row"><button id="g-b" type="button">Copiar</button></div>
+  <p class="dim" id="g-n"></p>
+</section>
+
+<section id="guias"><h2>Guías paso a paso</h2>
+  <p>Lee la guía entera antes de empezar. Un debug sube la CPU: hazlo en ventana de mantenimiento, con consola si puedes, y termina siempre con la limpieza. En clúster, repite el debug en todos los miembros.</p>
+  <div id="g-list"></div>
+</section>
+
+<section id="versiones"><h2>Diferencias de versión</h2>
+  <h3>kdebug o ndebug</h3>
+  <ul>
+    <li><b>R81.20:</b> usa <code>fw ctl kdebug</code>. El modo nuevo llegó con R82.</li>
+    <li><b>R82 y R82.10, menos de 72 núcleos:</b> <code>kdebug</code> mantiene el modo clásico, que mezcla los mensajes en RAM. <code>ndebug</code> activa el nuevo.</li>
+    <li><b>R82 y R82.10, 72 núcleos o más:</b> <code>kdebug -T</code> ya usa el modo nuevo.</li>
+    <li><b>En el modo nuevo</b> se escriben archivos temporales y se unen al parar. Por eso no ves la salida en directo.</li>
+  </ul>
+  <h3>Parada automática (R82.10)</h3>
+  <p>Con <code>kiss_debug_disable_by_timer</code> a 1, el debug de kernel se apaga solo tras los segundos de <code>fwkdebug_timeout_seconds</code> (300 por defecto).</p>
+  <h3>fw monitor -x (R82.10)</h3>
+  <p>El segundo valor pasa a ser la longitud. <code>-x 12,28</code> mostraba los bytes 12 a 28 y ahora muestra 28 bytes, del 12 al 40.</p>
+  <h3>VPN: vpnd, iked y cccd</h3>
+  <p>En las tres versiones, <code>iked</code> lleva por defecto el IKE de los túneles entre sedes, en hasta 64 instancias. Mira <code>iked*.elg</code>, no solo <code>vpnd.elg</code>. <code>cccd</code> viene desactivado.</p>
+  <p>Compruébalo con <code>vpn iked status</code>: si <code>iked</code> está desactivado, <code>vpnd</code> lleva todas las VPN. Fuentes: <a href="https://sc1.checkpoint.com/documents/R81.20/WebAdminGuides/EN/CP_R81.20_SitetoSiteVPN_AdminGuide/Content/Topics-VPNSG/CLI/ike-debug.htm" target="_blank" rel="noopener">guía de VPN de R81.20</a> y <a href="https://support.checkpoint.com/results/sk/sk97638" target="_blank" rel="noopener">sk97638</a>.</p>
+</section>
+
+<section id="endpoint">
+  <div class="cab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H5zM2 19h20"/></svg><div><h2>Harmony Endpoint</h2><p>Protege portátiles, servidores y sus datos. <span>Ahora Endpoint Security.</span></p></div><a href="https://sc1.checkpoint.com/documents/Infinity_Portal/WebAdminGuides/EN/Harmony-Endpoint-Admin-Guide/index.html" target="_blank" rel="noopener">Abrir la guía completa</a></div>
+  <div id="l-endpoint"></div>
+</section>
+
+<section id="email">
+  <div class="cab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><div><h2>Harmony Email</h2><p>Protege el correo y las aplicaciones de colaboración. <span>Ahora Email Security.</span></p></div><a href="https://sc1.checkpoint.com/documents/Harmony_Email_and_Collaboration/index.html" target="_blank" rel="noopener">Abrir la guía completa</a></div>
+  <div id="l-email"></div>
+</section>
+
+<section id="sase">
+  <div class="cab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><div><h2>Harmony SASE</h2><p>Acceso privado y navegación segura desde cualquier sitio. <span>Ahora Check Point SASE.</span></p></div><a href="https://sc1.checkpoint.com/documents/Infinity_Portal/WebAdminGuides/EN/SASE-Admin-Guide/index.html" target="_blank" rel="noopener">Abrir la guía completa</a></div>
+  <div id="l-sase"></div>
+</section>
+
+<section id="workforce">
+  <div class="cab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg><div><h2>Workforce AI</h2><p>Descubre y controla el uso de IA generativa en la empresa. <span>Workforce AI Security.</span></p></div><a href="https://sc1.checkpoint.com/documents/Workforce_AI_Security/index.html" target="_blank" rel="noopener">Abrir la guía completa</a></div>
+  <div id="l-workforce"></div>
+</section>
+
+<section id="notas"><h2>Notas</h2>
+  <p>Se guardan solo en este navegador, sin cifrar. La página no tiene contraseña: no pongas IP, nombres ni datos de clientes.</p>
+  <textarea id="n" aria-label="Notas" placeholder="Procedimientos, números de sk, trucos…"></textarea>
+  <p class="dim" id="n-e" aria-live="polite"></p>
+</section>
+<p class="dim">Contrastado el 23 de diciembre de 2026 con las guías oficiales de Check Point: CLI de R81.20 y R82.10, y páginas de debug, VPN, clúster, Identity Awareness y fw monitor de las tres versiones, además de las guías de Gaia, Advanced Routing, Remote Access VPN, instalación, Management, Threat Prevention, CPUSE, Endpoint Security, Email Security, SASE y Workforce AI Security. También con artículos sk; los que piden cuenta se consultaron con el asistente de documentación de Check Point. Página no oficial.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const R=['Consulta','Cuidado','Corta tráfico'];
+// [categoría, comando, qué hace, riesgo, palabras de búsqueda, sin contrastar]
+const C=[
+['Tráfico','fw ctl zdebug + drop','Muestra en directo los paquetes descartados y el motivo. El + incluye los de SecureXL; deja un espacio antes de drop. Fíltralo con grep y páralo con Ctrl+C.',1,'drop descarta bloquea no pasa trafico cortado securexl'],
+['Tráfico','fw monitor -F "192.0.2.10,0,198.51.100.20,443,6"','Captura en los puntos i, I, o, O. Filtra también el tráfico acelerado. 0 significa cualquiera.',1,'captura paquetes nat no llega'],
+['Tráfico','fw monitor -U','Quita los filtros simples de fw monitor.',0,'limpiar filtro captura'],
+['Tráfico','cppcap -i eth0 -f "host 192.0.2.10"','Captura parecida a tcpdump, con menos CPU. También ve el tráfico acelerado.',1,'captura tcpdump pcap'],
+['Tráfico','fw ctl chain','Lista los módulos por los que pasa cada paquete.',0,'inspeccion cadena'],
+['Tráfico','fw tab -t connections -s','Resumen de la tabla de conexiones: actuales y pico.',0,'conexiones llenas tabla limite'],
+['Tráfico','fw log','Muestra el log local del gateway.',0,'logs registros'],
+['Política','fw stat','Política instalada, fecha e interfaces protegidas.',0,'politica instalada policy'],
+['Política','cpstat -f policy fw','Detalle de la política instalada.',0,'politica policy'],
+['Política','fw fetch localhost','Vuelve a cargar la política guardada en el gateway.',1,'recuperar politica instalar'],
+['Política','fw amw fetch localhost','Vuelve a cargar la política local de Threat Prevention.',1,'ips antibot antivirus amenazas politica'],
+['Política','fw unloadlocal','Quita toda la política: el tráfico deja de pasar y el gateway queda sin protección. Se recupera con fw fetch o cpstart.',2,'emergencia sin acceso quitar politica bloqueado'],
+['VPN','vpn tu tlist','Lista los túneles y su estado.',0,'vpn caida tunel no levanta site to site'],
+['VPN','vpn tu tlist -p 203.0.113.5','Solo los túneles con ese peer.',0,'vpn caida tunel peer'],
+['VPN','vpn tu tlist -z','Muestra qué instancia de iked lleva cada túnel.',0,'vpn iked instancia'],
+['VPN','vpn tu','Menú para ver y borrar SA. Las opciones 5 a 8 borran las de un peer o usuario. La 9 y la 0 borran las de todos.',1,'vpn caida reiniciar tunel borrar sa ike ipsec'],
+['VPN','vpn tu mstats','Reparto de los túneles entre las instancias de firewall.',0,'vpn lenta rendimiento corexl'],
+['VPN','vpn iked status','Indica si iked está activo.',0,'vpn ike demonio'],
+['VPN','vpn debug trunc ALL=5','Activa el debug de VPN, incluidos iked y cccd. Los pasos están en Guías paso a paso.',1,'vpn caida ike debug fase 1 fase 2'],
+['VPN','ike debug -i 0 trunc ALL=5','Debug de una sola instancia de iked. Saca el número con vpn tu tlist -z.',1,'vpn caida ike debug'],
+['VPN','vpn debug mon','Guarda los paquetes IKE en $FWDIR/log/ikemonitor.snoop. Puede contener contraseñas X-Auth. Se para con vpn debug moff.',1,'vpn ike captura'],
+['Clúster','cphaprob state','Estado de los miembros y último failover.',0,'cluster failover activo standby down ha'],
+['Clúster','cphaprob -l list','Todos los dispositivos críticos (pnotes) y su estado.',0,'cluster down pnote problema'],
+['Clúster','cphaprob -a if','Interfaces del clúster, IP virtuales y modo CCP.',0,'cluster interfaz vip ccp'],
+['Clúster','cphaprob syncstat','Estadísticas de la sincronización.',0,'cluster sync sincronizacion'],
+['Clúster','cphaprob show_failover','Historial y número de failovers.',0,'cluster salto historial'],
+['Clúster','cphaprob release','Compara la versión y los hotfix entre miembros.',0,'cluster version hotfix distinto'],
+['Clúster','clusterXL_admin down','Baja este miembro y provoca el failover si es el activo. No sobrevive a un reinicio.',1,'cluster failover manual forzar'],
+['Clúster','clusterXL_admin up','Devuelve el miembro al clúster.',1,'cluster recuperar miembro'],
+['Rendimiento','cpview','Panel en directo de CPU, memoria, red y conexiones.',0,'cpu alta lento memoria ram rendimiento'],
+['Rendimiento','cpview -t','Lo mismo, con datos históricos. Pulsa t para ir a una fecha, por ejemplo Jan 02.',0,'cpu alta historico ayer rendimiento'],
+['Rendimiento','fwaccel stat','Estado de SecureXL y de sus plantillas.',0,'cpu alta aceleracion securexl lento'],
+['Rendimiento','fwaccel stats -s','Porcentaje de tráfico acelerado.',0,'cpu alta aceleracion securexl f2f'],
+['Rendimiento','fwaccel stats -p','Motivos por los que el tráfico no se acelera (F2F).',0,'cpu alta securexl violaciones f2f'],
+['Rendimiento','fw ctl multik stat','Carga y conexiones por instancia de CoreXL.',0,'cpu alta corexl instancia reparto'],
+['Rendimiento','fw ctl multik print_heavy_conn','Conexiones pesadas de las últimas 24 horas.',0,'cpu alta elephant flow pesada una cpu al 100'],
+['Rendimiento','fw ctl affinity -l','Qué CPU atiende cada interfaz e instancia.',0,'cpu alta corexl snd afinidad'],
+['Rendimiento','dynamic_balancing -p','Indica si el balanceo dinámico de CoreXL está activo.',0,'cpu corexl snd reparto'],
+['Rendimiento','mq_mng --show','Estado de Multi-Queue por interfaz.',0,'cpu alta colas multiqueue interfaz'],
+['Rendimiento','fw ctl pstat','Memoria del kernel y estadísticas internas.',0,'memoria ram kernel'],
+['Rendimiento','fwaccel off','Para SecureXL en las conexiones nuevas. Úsalo solo si te lo pide el soporte. Se reactiva con fwaccel on.',1,'securexl desactivar aceleracion'],
+['Sistema','cpwd_admin list','Procesos vigilados. E es en marcha, T es terminado.',0,'proceso caido servicio reinicia demonio'],
+['Sistema','cpstat -f cpu os','Uso de CPU.',0,'cpu alta'],
+['Sistema','cpstat -f interfaces fw','Interfaces que ve el firewall.',0,'interfaz red'],
+['Sistema','cpinfo -y all','Hotfix instalados de todos los productos.',0,'version parche jumbo take'],
+['Sistema','cplic print -x','Licencias instaladas, con su firma.',0,'licencia caducada contrato'],
+['Sistema','hcp -r all','Pasa las pruebas de salud de HCP.',0,'salud revisar chequeo health'],
+['Sistema','cpstop','Para los servicios de Check Point. En un gateway afecta al tráfico.',2,'parar servicios reiniciar'],
+['Sistema','cpstart','Arranca los servicios de Check Point.',1,'arrancar servicios'],
+['Sistema','cprestart','Para y arranca los servicios. Provoca un corte.',2,'reiniciar servicios'],
+['Management','api status','Estado del servidor de la API.',0,'api mgmt_cli smartconsole no conecta'],
+['Management','fw logswitch','Cierra el archivo de log actual y abre otro.',1,'logs disco lleno rotar'],
+["Identidad","pdp monitor ip 192.0.2.10","Usuario, equipo, grupos y roles de esa IP. Published indica si ya se envió a los PEP.",0,"identity awareness usuario no reconoce access role"],
+["Identidad","pdp monitor user jperez","Sesiones de ese usuario. Si la línea de roles sale vacía, falla la asignación de roles.",0,"identity awareness usuario no reconoce access role rol"],
+["Identidad","pdp monitor machine PC01","Sesiones de ese equipo.",0,"identity awareness ordenador maquina"],
+["Identidad","pdp monitor groups Ventas","Sesiones de los miembros de ese grupo.",0,"identity awareness grupo ad ldap"],
+["Identidad","pdp monitor client_type \"AD Query\"","Sesiones según el origen. También admite \"Identity Agent\", portal y unknown.",0,"identity awareness fuente origen captive portal agente"],
+["Identidad","pdp monitor summary","Resumen de las sesiones.",0,"identity awareness cuantos usuarios total"],
+["Identidad","pdp monitor all","Todas las sesiones. La salida puede ser enorme.",0,"identity awareness usuarios lista"],
+["Identidad","pdp status show","Hora de arranque y de configuración del PDP.",0,"identity awareness pdpd reinicio proceso"],
+["Identidad","pdp connections pep","Estado de la conexión con cada PEP al que este PDP envía identidades.",0,"identity awareness identity sharing compartir gateway"],
+["Identidad","pdp connections idc","Identity Collectors conectados.",0,"identity awareness collector"],
+["Identidad","pdp connections ts","Terminal Servers conectados.",0,"identity awareness citrix rds terminal server"],
+["Identidad","pdp idc status","Estado de Identity Collector.",0,"identity awareness collector eventos"],
+["Identidad","pdp idc service_accounts show","Cuentas que se tratan como de servicio. Por defecto, un usuario con más de 100 sesiones a la vez puede acabar aquí y perder su identidad.",0,"identity awareness collector cuenta servicio usuario desaparece"],
+["Identidad","pdp network registered","Qué redes ha pedido cada PEP.",0,"identity awareness identity sharing redes"],
+["Identidad","pdp topology_map","Direcciones de todos los PDP y PEP.",0,"identity awareness identity sharing"],
+["Identidad","pdp timers show","Temporizadores de cada sesión, como la caducidad del usuario.",0,"identity awareness caduca expira timeout sesion"],
+["Identidad","pdp tasks_manager status","Tareas del PDP en curso, anteriores y pendientes.",0,"identity awareness lento cola pdpd cpu"],
+["Identidad","pdp nested_groups status","Configuración de los grupos anidados de LDAP.",0,"identity awareness grupo ad anidado"],
+["Identidad","pdp nested_groups show","Usuarios con más niveles de grupos de los que se consultan.",0,"identity awareness grupo ad anidado profundidad falta"],
+["Identidad","pdp auth fetch_by_sid status","Indica si se buscan los grupos locales del AD por SID.",0,"identity awareness grupo ad ldap"],
+["Identidad","pdp vpn show","Gateways VPN que envían identidades de acceso remoto.",0,"identity awareness vpn remote access"],
+["Identidad","pdp muh status","Equipos con varios usuarios a la vez.",0,"identity awareness multiusuario terminal server citrix"],
+["Identidad","pdp broker status -e","Estado ampliado de Identity Broker.",0,"identity awareness broker compartir publisher subscriber"],
+["Identidad","pdp roles fetch -u \"jperez\" -is \"AD_Query\"","Calcula qué roles le tocan a un usuario. Después, míralos con pdp roles extract.",0,"identity awareness access role simular probar"],
+["Identidad","pdp update specific jperez","Recalcula los grupos de un usuario o equipo, por ejemplo tras cambiarlo de grupo en el AD.",1,"identity awareness grupo ad cambio refrescar"],
+["Identidad","pdp update all","Recalcula los grupos de todos. Consulta mucho el AD: evítalo en hora punta.",1,"identity awareness grupo ad cambio refrescar"],
+["Identidad","pdp control sync","Vuelve a enviar todas las sesiones del PDP a los PEP.",1,"identity awareness identity sharing sincronizar"],
+["Identidad","pdp control revoke_ip 192.0.2.10","Cierra la sesión de esa IP. El usuario pierde el acceso por identidad hasta que se vuelva a identificar.",1,"identity awareness expulsar cerrar sesion logout"],
+["Identidad","pep show user query cid 192.0.2.10","Lo que sabe el PEP de esa IP. Compáralo con pdp monitor ip.",0,"identity awareness usuario no reconoce access role identity sharing"],
+["Identidad","pep show user query usr jperez","Lo que sabe el PEP de ese usuario.",0,"identity awareness usuario no reconoce access role"],
+["Identidad","pep show user all","Todas las sesiones que conoce el PEP.",0,"identity awareness usuarios lista"],
+["Identidad","pep show pdp all","PDP conectados, vistos desde el PEP.",0,"identity awareness identity sharing"],
+["Identidad","pep show network pdp","Qué PDP atiende cada red.",0,"identity awareness identity sharing redes"],
+["Identidad","pep show stat","Último arranque del PEP y última política recibida.",0,"identity awareness pepd reinicio proceso"],
+["Identidad","pep show conciliation_clashes all","Conflictos entre sesiones de distintos orígenes.",0,"identity awareness conflicto dos usuarios misma ip"],
+["Identidad","adlog a dc","Conexión con cada controlador de dominio. Solo para AD Query.",0,"identity awareness active directory controlador dominio"],
+["Identidad","adlog a query ip 192.0.2.10","Identidades que AD Query ha obtenido para esa IP.",0,"identity awareness active directory usuario"],
+["Identidad","adlog a query user jperez","Identidades que AD Query ha obtenido para ese usuario.",0,"identity awareness active directory"],
+["Identidad","adlog a statistics","Eventos recibidos del AD, por IP y en total.",0,"identity awareness active directory eventos"],
+["Identidad","adlog a control reconf","AD Query vuelve a cargar la configuración de SmartConsole.",1,"identity awareness active directory reiniciar"],
+["Identidad","$FWDIR/bin/test_ad_connectivity -a -u \"admin\" -D \"CN=admin,CN=Users,DC=ejemplo,DC=local\" -d ejemplo.local -i 192.0.2.53 -o prueba.txt","Prueba LDAP y WMI contra el AD. Pide la contraseña, así no queda en el historial. El resultado va a $FWDIR/tmp/prueba.txt.",0,"identity awareness active directory ldap wmi conectividad"],
+["Identidad","pdp debug set all all","Elige qué registra el debug del PDP. Va después de pdp debug on. Hay guía en Guías paso a paso.",1,"identity awareness debug pdpd.elg"],
+["Identidad","pdp debug stat","Muestra si quedó encendido el debug del PDP. Para el PEP: pep debug stat.",0,"identity awareness debug encendido"],
+["Identidad","pdp debug memory","Memoria que usa el proceso pdpd.",0,"identity awareness debug ram pdpd"],
+["Actualizaciones","show installer status all","Estado del agente de CPUSE: versión, conexión con la nube y licencia.",0,"cpuse agente deployment agent"],
+["Actualizaciones","installer agent update","Actualiza el agente de CPUSE desde la nube. Hazlo antes de instalar nada.",1,"cpuse agente deployment agent"],
+["Actualizaciones","installer check-for-updates","Busca paquetes nuevos en la nube de Check Point.",0,"cpuse parche jumbo hotfix"],
+["Actualizaciones","show installer packages recommended","Paquetes que Check Point recomienda para este equipo.",0,"cpuse jumbo hotfix parche"],
+["Actualizaciones","show installer packages installed","Paquetes ya instalados.",0,"cpuse jumbo hotfix take version"],
+["Actualizaciones","installer import local /var/log/PAQUETE.tgz","Importa un paquete copiado a mano, para equipos sin internet.",1,"cpuse offline sin internet jumbo"],
+["Actualizaciones","installer verify ID","Comprueba si el paquete es compatible. Pulsa Tab tras verify para ver los ID.",0,"cpuse compatible jumbo"],
+["Actualizaciones","installer download ID","Descarga el paquete sin instalarlo.",1,"cpuse bajar jumbo"],
+["Actualizaciones","installer install ID","Instala un hotfix o Jumbo. Puede reiniciar el equipo.",2,"cpuse instalar jumbo parche"],
+["Actualizaciones","installer upgrade ID","Sube a una versión mayor conservando la configuración, salvo los archivos de Check Point editados a mano. Reinicia.",2,"cpuse version mayor r82 upgrade"],
+["Actualizaciones","installer uninstall ID last-take","Quita solo el último Take del Jumbo.",2,"cpuse desinstalar volver atras rollback jumbo"],
+["Actualizaciones","show installer package ID installation-log","Ruta del log de instalación de ese paquete.",0,"cpuse fallo error log"],
+["Actualizaciones","show installer package ID requires-reboot","Indica si el paquete necesita reinicio.",0,"cpuse reinicio reboot"],
+["Actualizaciones","add snapshot-onetime name antes_jumbo","Crea un snapshot antes de un cambio grande. Ocupa mucho: expórtalo fuera y no cambies el nombre del archivo.",1,"copia backup snapshot volver atras"],
+["Política","fw fetch -f","Vuelve a descargar la política del Management y la instala.",1,"recuperar politica management"],
+["Management","$FWDIR/scripts/cpm_status.sh","Indica si CPM, el proceso principal del Management, está listo.",0,"smartconsole no conecta arranque cpm"],
+["Management","cpstat -f log_server mg","Estado de la recepción de logs en el Management.",0,"logs no llegan"],
+["Management","cpstat -f indexer mg","Estado del indexado de logs. Si va retrasado, las búsquedas salen incompletas.",0,"logs no aparecen buscar smartlog"],
+["Management","cpstat -f log_connection fw","En el gateway: a qué servidor envía los logs y si está conectado.",0,"logs no llegan"],
+["Management","netstat -anp | grep ':257'","Conexión de logs, puerto TCP 257. En el gateway debe salir ESTABLISHED.",0,"logs no llegan puerto"],
+["Management","cat $FWDIR/conf/masters","En el gateway: de qué servidores recibe la política y a cuáles envía los logs.",0,"logs no llegan management"],
+["Management","fw lslogs -s size","Archivos de log ordenados por tamaño.",0,"logs disco lleno"],
+["Management","cp_log_export status","Estado de los Log Exporter que envían logs a un SIEM.",0,"syslog siem splunk exportar"],
+["Management","cp_log_export show","Configuración de los Log Exporter.",0,"syslog siem splunk exportar"],
+["Management","cp_conf sic state","En el gateway: estado de la confianza SIC con el Management.",0,"sic trust confianza certificado"],
+["Management","cpca_client lscert -stat Valid -kind SIC","Certificados SIC válidos que ha emitido el Management. También admite Expired y Revoked.",0,"sic certificado caducado ica"],
+["Management","mgmt_cli -r true show gateways-and-servers","Lista los gateways y servidores sin abrir SmartConsole.",0,"api objetos",1],
+["Management","mgmt_cli -r true verify-policy policy-package \"Standard\"","Verifica la política sin instalarla.",0,"api politica instalar error",1],
+["Management","mgmt_cli -r true install-policy policy-package \"Standard\" access true threat-prevention true targets.1 \"MiGateway\"","Instala la política desde la línea de comandos. Cambia el paquete y el gateway.",1,"api politica instalar push",1],
+["Sistema","df -h","Espacio libre de cada partición.",0,"disco lleno espacio"],
+["Sistema","du -h -d1 /var/log | sort -h","Qué carpetas ocupan más. Las mayores salen al final.",0,"disco lleno espacio"],
+["Amenazas","cpstat -f default blades","Blades activos en el gateway.",0,"software blades activados"],
+["Amenazas","ips stat","Estado de IPS, versión de las firmas y si está solo en detección.",0,"ips firmas actualizado"],
+["Amenazas","ips bypass stat","Indica si IPS se desactiva solo cuando hay mucha carga, y con qué umbrales.",0,"ips cpu alta"],
+["Amenazas","ips off -n","Desactiva IPS al momento, sin instalar política. Úsalo solo para una prueba corta y vuelve a activarlo.",1,"ips bloquea falso positivo prueba"],
+["Amenazas","ips on","Vuelve a activar IPS.",1,"ips activar"],
+["Amenazas","cpstat -f update_status antimalware","Actualización de Anti-Bot y Anti-Virus. Si sale vacío, puede faltar instalar la política de Threat Prevention.",0,"antibot antivirus firmas actualizado"],
+["Amenazas","cpstat -f subscription_status antimalware","Suscripciones de Anti-Bot y Anti-Virus.",0,"antibot antivirus licencia caducada contrato"],
+["Amenazas","cpstat -f update_status threat-emulation","Actualización de Threat Emulation.",0,"sandblast sandbox emulacion actualizado"],
+["Amenazas","cpstat -f update_status appi","Actualización de Application Control.",0,"aplicaciones appi actualizado"],
+["Amenazas","cpstat -f update_status urlf","Actualización de URL Filtering.",0,"categorias web url actualizado"],
+["Amenazas","cpstat -f default https_inspection","Estado de la inspección HTTPS.",0,"https ssl inspeccion"],
+["Amenazas","fw amw fetch -f","Vuelve a descargar del Management la política de Threat Prevention.",1,"politica threat prevention"],
+["Amenazas","fw amw unload","Quita la política de Threat Prevention. Deja el gateway sin IPS, Anti-Bot, Anti-Virus ni Threat Emulation.",1,"politica threat prevention desactivar"],
+["Copias","add backup local","Gaia Clish. Copia la configuración de Gaia y, en el Management, también su base de datos. Va a /var/log/CPbackup/backups/.",1,"copia seguridad backup"],
+["Copias","show backup status","Gaia Clish. Progreso del backup.",0,"copia seguridad"],
+["Copias","show backups","Gaia Clish. Backups guardados en el equipo.",0,"copia seguridad lista"],
+["Copias","set backup restore local","Gaia Clish. Añade un espacio y pulsa Tab para elegir el archivo. Exige la misma versión, Jumbo y hotfix.",2,"restaurar recuperar copia"],
+["Copias","show snapshots","Gaia Clish. Snapshots guardados y espacio libre para crear otro.",0,"copia imagen espacio"],
+["Copias","add snapshot-onetime name antes_cambio","Gaia Clish. Imagen completa del sistema. No corta el tráfico, pero ocupa mucho disco.",1,"copia imagen crear"],
+["Copias","set snapshot-onetime export antes_cambio target local path /var/log/","Gaia Clish. Exporta el snapshot a un archivo para sacarlo del equipo. No cambies el nombre del archivo.",1,"copia imagen exportar"],
+["Copias","set snapshot-onetime revert target lvm name antes_cambio","Gaia Clish. Vuelve a ese snapshot y pierde todo lo posterior.",2,"restaurar recuperar volver atras rollback"],
+["Copias","cd $FWDIR/scripts && ./migrate_server verify -v {v}","En el Management: comprueba si se puede exportar o actualizar. {v} es la versión de destino.",0,"migrar actualizar verificar puv"],
+["Copias","cd $FWDIR/scripts && ./migrate_server export -v {v} /var/log/mgmt_export","En el Management: exporta la base de datos y la configuración. {v} es la versión de destino.",1,"migrar backup copia management"],
+["Copias","cd $FWDIR/scripts && ./migrate_server import -v {v} /var/log/mgmt_export.tgz","En el Management nuevo: importa la exportación y sustituye su base de datos.",2,"migrar restaurar management"],
+["Red","show interfaces all","Gaia Clish. Estado, IP, velocidad y errores de todas las interfaces.",0,"interfaz enlace link caida"],
+["Red","show route","Gaia Clish. Tabla de rutas completa.",0,"enrutamiento routing ruta"],
+["Red","show route static all","Gaia Clish. Solo las rutas estáticas.",0,"enrutamiento routing ruta estatica"],
+["Red","show route destination 198.51.100.20","Gaia Clish. Qué ruta se usa para llegar a esa IP.",0,"enrutamiento routing destino no llega",1],
+["Red","ip route get 198.51.100.20","Lo mismo en modo Expert: siguiente salto, interfaz e IP de origen.",0,"enrutamiento routing destino no llega"],
+["Red","show arp dynamic all","Gaia Clish. Direcciones MAC aprendidas.",0,"arp mac vecino"],
+["Red","delete arp dynamic all","Gaia Clish. Vacía la tabla ARP. Se vuelve a llenar sola.",1,"arp mac limpiar"],
+["Red","ping -c 4 198.51.100.20","Prueba de conexión desde el propio equipo.",0,"conectividad no llega"],
+["Red","traceroute -n 198.51.100.20","Saltos hasta el destino. Que falte alguno no siempre es un fallo: muchos equipos no responden.",0,"conectividad no llega saltos"],
+["Red","ethtool eth0","Velocidad, dúplex y si hay enlace. Cambia eth0 por tu interfaz.",0,"interfaz cable duplex velocidad"],
+["Red","ethtool -S eth0 | grep -iE 'err|drop|crc'","Errores de la interfaz. Repítelo: importa si suben, no el total.",0,"interfaz cable crc perdida paquetes"],
+["Red","cat /proc/net/bonding/bond1","Estado de un bond y de cada una de sus interfaces.",0,"bond lacp agregacion enlace"],
+["Red","show lldp peers","Gaia Clish, R82 y posteriores. A qué switch y puerto está conectada cada interfaz, si LLDP está activo.",0,"switch puerto cable vecino"],
+["Red","set static-route 10.20.0.0/16 nexthop gateway address 10.1.1.1 on","Gaia Clish. Añade una ruta estática. Cambia la red y el siguiente salto, y después usa save config.",1,"enrutamiento routing ruta añadir"],
+["Red","save config","Gaia Clish. Guarda los cambios. Sin esto se pierden al reiniciar.",1,"guardar configuracion"],
+["Red","lock database override","Gaia Clish. Toma el permiso de escritura si lo tiene otro administrador. No se le avisa.",1,"bloqueo configuracion lock"],
+["Red","show bgp summary","Gaia Clish. Resumen de los vecinos BGP.",0,"bgp vecino peer enrutamiento dinamico"],
+["Red","show bgp peers","Gaia Clish. Estado de cada vecino. Lo correcto es Established.",0,"bgp vecino peer enrutamiento dinamico"],
+["Red","show ospf neighbors","Gaia Clish. Vecinos OSPF y su estado.",0,"ospf vecino enrutamiento dinamico"],
+["Red","show ospf interfaces","Gaia Clish. Interfaces con OSPF, su área y sus temporizadores.",0,"ospf area enrutamiento dinamico"],
+["Red","show ospf errors","Gaia Clish. Errores de OSPF, como un área o una clave que no coinciden.",0,"ospf error enrutamiento dinamico"],
+["Red","show pbr summary","Gaia Clish. Rutas por política (PBR). Pueden ganar a la tabla de rutas normal.",0,"pbr policy based routing"],
+["Red","restart bgp peer 203.0.113.5","Gaia Clish. Reinicia la sesión con ese vecino. Se pierden sus rutas mientras tanto. Aquí es la IP del vecino BGP.",2,"bgp vecino reiniciar"],
+["NAT","fw ctl conntab -sip=192.0.2.10","Conexiones de esa IP de origen, en formato legible.",0,"conexiones traduccion"],
+["NAT","fw monitor -F \"0,0,198.51.100.20,443,6\" -T","Compara la IP de origen en o (antes del NAT) y en O (después). Ctrl+C para parar y luego fw monitor -U.",0,"traduccion hide comprobar captura"],
+["NAT","fw tab -t fwx_alloc -s","Puertos de NAT Hide reservados: actuales y pico.",0,"hide puertos agotados"],
+["NAT","fw ctl arp -n","IP por las que el gateway responde a ARP (Proxy ARP).",0,"proxy arp nat estatico publicar"],
+["NAT","cat $FWDIR/conf/local.arp","Proxy ARP configurado a mano. Solo se usa si está activo Merge manual proxy ARP configuration.",0,"proxy arp nat manual publicar"],
+["NAT","tcpdump -nni eth0 arp and host 203.0.113.20","¿Llegan peticiones ARP de la IP de NAT y responde el gateway? Usa la interfaz externa.",0,"proxy arp publicar captura"],
+["NAT","fw cgnat info","Uso de puertos e IP de CGNAT, si lo tienes configurado. No aparece en la guía de R81.20.",0,"cgnat operador puertos"],
+["Acceso remoto","fw tab -t userc_users -f -u","Usuarios de acceso remoto conectados y su IP. Una entrada puede durar unos 15 minutos tras una desconexión brusca.",0,"vpn cliente usuarios conectados"],
+["Acceso remoto","fw tab -t userc_key -f -u","Usuario y método de autenticación de cada cliente.",0,"vpn cliente usuarios conectados autenticacion"],
+["Acceso remoto","fw tab -t om_assigned_ips -s","Cuántas IP de Office Mode hay asignadas.",0,"vpn office mode pool agotado"],
+["Acceso remoto","fw tab -t om_assigned_ips -f","Qué IP de Office Mode tiene cada usuario.",0,"vpn office mode ip usuario"],
+["Acceso remoto","vpn show_tcpt","Usuarios en Visitor Mode, que van por TCP 443. No aparece en la guía de R82.10.",0,"vpn cliente visitor mode 443 hotel"],
+["Acceso remoto","listusers","Usuarios del portal Mobile Access y su IP.",0,"vpn ssl portal mobile access"],
+["Acceso remoto","vpn ipafile_check $FWDIR/conf/ipassignment.conf detail","Revisa el archivo que asigna IP fijas de Office Mode. No aparece en la guía de R82.10.",0,"vpn office mode ip fija"],
+["Acceso remoto","vpn check_ttm $FWDIR/conf/trac_client_1.ttm","Revisa la sintaxis del archivo que configura los clientes VPN. Úsalo siempre después de editarlo.",0,"vpn cliente trac ttm not compatible"],
+["Acceso remoto","vpn overlap_encdom communities","Dominios de cifrado que se solapan dentro de una comunidad.",0,"vpn dominio cifrado encryption domain"],
+["Acceso remoto","vpn tu del 192.0.2.10 jperez","Borra las SA de ese usuario, así que lo desconecta. La IP es la de su cliente. Si omites el usuario, borra todo lo de esa IP.",1,"vpn expulsar desconectar usuario"],
+["Acceso remoto","cvpnrestart","Reinicia Mobile Access. Cierra las conexiones de todos sus usuarios.",2,"vpn ssl portal mobile access reiniciar"],
+];
+// Tareas por solución: [grupo, tarea, ruta o comando, explicación, página de la guía, palabras de búsqueda]
+const P=[
+{
+"id": "endpoint",
+"nom": "Harmony Endpoint",
+"alias": "Ahora Endpoint Security",
+"nota": "Protege portátiles, servidores y sus datos.",
+"guia": "Infinity_Portal/WebAdminGuides/EN/Harmony-Endpoint-Admin-Guide/index.html",
+"base": "Infinity_Portal/WebAdminGuides/EN/Harmony-Endpoint-Admin-Guide/Endpoint-Security/Admin-Guide/Topics/",
+"f": [
+[
+"P",
+"Desplegar el cliente",
+"Service Management > Download Initial Client",
+"Reparte el cliente inicial con tu herramienta de despliegue. Desinstala antes el cliente VPN Remote Access: no pueden convivir.",
+"deploying-endpoint-clients/deploying-endpoint-clients.html",
+"instalar agente"
+],
+[
+"P",
+"Desplegar por reglas",
+"Policy > Deployment Policy > Software Deployment",
+"Instala paquetes ya configurados de forma automática.",
+"automatic-deployment-of-endpoint-clients/auto-deployment-of-endpoint-clients.html",
+"instalar actualizar cliente"
+],
+[
+"O",
+"Elegir el modo de política",
+"Policy > Threat Prevention > Policy Capabilities",
+"Empieza unos días en Detect only y pasa a Optimized. Termina con Save & Install.",
+"configuring-threat-prevention-policy/policy-mode.html",
+"tuning prevent detect"
+],
+[
+"O",
+"Añadir una exclusión",
+"Policy > Threat Prevention > Policy Capabilities > Exclusions Center",
+"Smart Exclusions pide cliente E87.52 en Windows o E87.50 en macOS. Termina con Save & Install. Las globales están en Threat Prevention > Global Exclusions y se aplican al guardar.",
+"smart-exclusions/smart-exclusions.html",
+"falso positivo bloquea aplicacion excepcion"
+],
+[
+"I",
+"Aislar un equipo",
+"Asset Management > Push Operations > Create operation > Isolate Computer",
+"Solo deja DHCP, DNS y el servidor de gestión. Necesita el componente Firewall. Se deshace con Release Computer. No disponible en Linux.",
+"push-operations/creating-a-push-operation.html",
+"infectado ransomware malware incidente"
+],
+[
+"I",
+"Recoger los logs del cliente",
+"Asset Management > Push Operations > Create operation > Collect Client Logs",
+"En Windows, desde E88.31, quedan en C:\\ProgramData\\CheckPoint\\Endpoint Security\\Temp. En macOS, en /Users/Shared/cplogs.",
+"push-operations/creating-a-push-operation.html",
+"cpinfo soporte diagnostico"
+],
+[
+"I",
+"Sacar un archivo de cuarentena",
+"Asset Management > Push Operations > Create operation > Restore Files from Quarantine",
+"Escribe la ruta original completa, con el nombre del archivo.",
+"push-operations/creating-a-push-operation.html",
+"restaurar falso positivo"
+],
+[
+"I",
+"Ver el informe forense",
+"Logs > New Tab Catalog > Logs",
+"En Statistics, filtra Blade por Forensics y abre el evento. El informe está al final de la ficha.",
+"downloading-forensics-reports/about-forensics-reports.html",
+"ataque incidente analisis"
+],
+[
+"I",
+"El cliente sale como desconectado",
+"Policy > Client Settings > General > Connection Awareness",
+"Por defecto, Connected significa que llega al servidor de gestión. Aquí puedes usar otro destino.",
+"general/connection-awareness.html",
+"offline disconnected no conecta"
+],
+[
+"P",
+"Desinstalar el cliente",
+"Asset Management > Push Operations > Create operation > Uninstall Client",
+"Pide doble factor. En Windows reinicia el equipo al terminar.",
+"push-operations/creating-a-push-operation.html",
+"quitar eliminar"
+],
+[
+"I",
+"Linux: estado y logs",
+"cpla info · cpla am detections · cpla collect-logs",
+"Información del producto, detecciones de antimalware y ZIP de logs para el soporte.",
+"harmony-endpoint-for-linux-commands/help-information-commands.html",
+"comando terminal"
+]
+]
+},
+{
+"id": "email",
+"nom": "Harmony Email",
+"alias": "Ahora Email Security",
+"nota": "Protege el correo y las aplicaciones de colaboración.",
+"guia": "Harmony_Email_and_Collaboration/index.html",
+"base": "Harmony_Email_and_Collaboration/Email_Security/Admin_Guide/Topics/",
+"f": [
+[
+"P",
+"Conectar Microsoft 365",
+"Security Settings > SaaS Applications > Office 365 Mail > Start",
+"Necesitas el rol Privileged Role Administrator. El modo automático empieza en Monitor only.",
+"activating-office365-mail/activating-office-365-mail.html",
+"onboarding alta office"
+],
+[
+"P",
+"Modo de aprendizaje",
+"Overview",
+"Tras conectar, dura entre minutos y 72 horas. Mientras tanto no marca phishing ni spam. Termina antes si añades una regla Prevent (Inline).",
+"onboarding-next-steps/learning-mode.html",
+"learning mode no detecta phishing"
+],
+[
+"O",
+"Elegir el modo de protección",
+"Policy",
+"Monitor only solo informa. Detect and Remediate actúa después de la entrega. Prevent (Inline) analiza antes de entregar.",
+"email-protection/email-protection.html",
+"protect inline politica"
+],
+[
+"O",
+"Orden de las políticas",
+"Policy > columna Order",
+"Si un correo coincide con varias, se aplica la que está más arriba.",
+"threat-detection-policy/threat-detection-policy.html",
+"regla no aplica prioridad"
+],
+[
+"I",
+"Buscar un correo",
+"Mail Explorer",
+"Match busca el texto exacto. Contains busca palabras completas en cualquier orden.",
+"mail-explorer/mail-explorer.html",
+"no llega perdido remitente asunto"
+],
+[
+"I",
+"Poner en cuarentena o restaurar en bloque",
+"Mail Explorer > Group Actions",
+"Quarantine selected emails o Restore selected emails, hasta 20.000 correos por acción.",
+"mail-explorer/acting-on-filtered-results.html",
+"quarantine masivo campaña"
+],
+[
+"I",
+"Ver la cuarentena",
+"User Interaction > Quarantined Items",
+"Si te equivocas, espera 5 minutos y recarga antes de deshacerlo.",
+"managing-quarantine/managing-quarantine.html",
+"liberar restaurar quarantine"
+],
+[
+"I",
+"Peticiones de los usuarios",
+"User Interaction > Restore Requests",
+"Aprueba o rechaza lo que piden recuperar. Los adjuntos limpiados están en Clean Attachments.",
+"quarantine-restore-requests/quarantine-restore-requests.html",
+"liberar aprobar cuarentena"
+],
+[
+"O",
+"Permitir o bloquear un remitente",
+"Security Settings > Exceptions > Anti-Phishing",
+"Si coincide con las dos listas, gana Allow-List. Aun permitido, se analiza malware y DLP.",
+"anti-phishing-exceptions/anti-phishing-exceptions-overview.html",
+"allow-list block-list lista blanca negra falso positivo"
+],
+[
+"I",
+"Avisar de una clasificación errónea",
+"Evento > Security Stack > Report mis-classification",
+"Elige la categoría correcta y tu grado de confianza.",
+"reviewing-phishing-events/reviewing-phishing-events.html",
+"falso positivo negativo phishing"
+],
+[
+"I",
+"Llega phishing a un usuario",
+"Policy",
+"Comprueba que la regla Prevent (Inline) incluye al usuario y que Suspected Phishing no está en Do nothing.",
+"troubleshooting/appendix-k-troubleshooting.html",
+"no detecta no bloquea malicioso"
+],
+[
+"O",
+"DMARC, SPF y DKIM",
+"DMARC Management (complemento aparte)",
+"Revisa que estén todos los remitentes legítimos antes de endurecer la política DMARC.",
+"dmarc/dmarc-management.html",
+"suplantacion dominio spoofing"
+]
+]
+},
+{
+"id": "sase",
+"nom": "Harmony SASE",
+"alias": "Ahora Check Point SASE",
+"nota": "Acceso privado y navegación segura desde cualquier sitio.",
+"guia": "Infinity_Portal/WebAdminGuides/EN/SASE-Admin-Guide/index.html",
+"base": "Infinity_Portal/WebAdminGuides/EN/SASE-Admin-Guide/SASE_Security/Topics/",
+"f": [
+[
+"P",
+"Crear una red",
+"Networks > Create Network > Enhanced Network",
+"Elige la región más cercana a tus sedes. La subred (10.255.0.0/16 por defecto) no se puede cambiar después: comprueba que no se solapa con las tuyas.",
+"enhanced_network/creating_and_setting_up_enhanced_networks.html",
+"alta gateway region"
+],
+[
+"P",
+"Invitar usuarios",
+"Team > Members > Invite Members",
+"Reciben un correo para descargar el agente. La invitación caduca a los 30 días. Con un CSV puedes invitar hasta 100.",
+"inviting_members/invite_members_manually.html",
+"alta miembro correo"
+],
+[
+"P",
+"Descargar el agente",
+"Devices > Downloads > Agents",
+"También puedes repartirlo con un MDM.",
+"download/introduction_to_the_downloads_page.html",
+"instalar cliente desplegar"
+],
+[
+"P",
+"Conectar una sede por IPsec",
+"Networks > tu red > menú de la región > Add Tunnel",
+"Las dos puntas deben tener los mismos parámetros. Después, añade las rutas.",
+"interconnectivity/ipsec_route_based_connections.html",
+"tunel site to site vpn firewall"
+],
+[
+"P",
+"Añadir las rutas del túnel",
+"Networks > menú de la red > Routes Table > Add Route",
+"Escribe todas las subredes que hay al otro lado del túnel.",
+"managing_networks/managing_routes.html",
+"subred ruta"
+],
+[
+"O",
+"Reglas entre usuarios y red",
+"Networks > menú de la red > Firewall Rules > Add Rule",
+"La regla nueva se coloca la primera y ya activada. Arrástrala a su sitio y pulsa Apply.",
+"fwaas/creating_a_firewall_access_rule.html",
+"firewall permitir bloquear acceso"
+],
+[
+"O",
+"Controlar la navegación",
+"Internet Access > Access Policy > Add New Rule",
+"Se aplica la primera regla que coincide. Drop es la acción por defecto. Termina con una regla de limpieza y activa el registro en todas.",
+"accesspolicy/creating_an_access_policy_rule.html",
+"web url categoria bloquear internet"
+],
+[
+"O",
+"Inspeccionar HTTPS",
+"Internet Access > Inspection Policy > Add New Rule",
+"Inspect descifra y analiza todo. Inspect (No-Decrypt) solo mira el dominio. Bypass no analiza nada.",
+"https_inspection_policy/creating_an_https_inspection_policy_rule.html",
+"tls ssl certificado bypass aplicacion falla"
+],
+[
+"O",
+"Elegir qué va por el túnel",
+"Networks > menú de la red > Split Tunneling",
+"La red privada siempre va por el túnel. Para internet se recomienda no pasarlo, así hay menos latencia.",
+"managing_networks/configuring_split_tunneling.html",
+"lento latencia teams zoom"
+],
+[
+"O",
+"Publicar un escritorio remoto",
+"Private Access > Applications > Add Application",
+"Elige RDP como protocolo y el tipo de cliente: Web o Native.",
+"rdp/adding_an_rdp_zero_trust_application.html",
+"rdp zero trust ztna aplicacion"
+],
+[
+"O",
+"Exigir requisitos al equipo",
+"Devices > Posture Check",
+"Comprueba antivirus, cifrado de disco, sistema, archivos o procesos. Si no cumple, se bloquea el acceso privado.",
+"posturecheck/posture_check_overview_and_functionality.html",
+"postura cumplimiento antivirus"
+],
+[
+"O",
+"Ajustes por grupo de usuarios",
+"Team > User Profiles > Add Configuration Profile",
+"El orden marca la prioridad: gana el perfil de más arriba.",
+"user_profiles/adding_a_configuration_profile.html",
+"perfil agente configuracion"
+],
+[
+"I",
+"El agente no conecta",
+"Team > User Profiles > Agent Configuration",
+"Cambia entre WireGuard y OpenVPN. Si sigue igual, revisa que la red deje salir por TCP 443 hacia las direcciones de Check Point SASE de tu región.",
+"agent_connectivity_troubleshooting/understanding_sase_agent_connectivity_issues.html",
+"vpn cliente offline protocolo"
+],
+[
+"I",
+"El túnel IPsec está caído",
+"Networks",
+"Usa Main Mode y la misma clave en ambos lados. Revisa la IP pública y que las subredes sean idénticas en las dos puntas.",
+"ipsec_site_to_site_troubleshooting/troubleshooting_ipsec_site_to_site_connections.html",
+"vpn caida psk ike tunnel down"
+],
+[
+"I",
+"Túnel activo, pero sin acceso",
+"Networks > menú de la red > Routes Table",
+"Comprueba las rutas de ida y vuelta, los puertos UDP 500 y 4500 y que no haya subredes solapadas.",
+"ipsec_site_to_site_troubleshooting/troubleshooting_ipsec_site_to_site_connections.html",
+"vpn no llega recurso interno"
+],
+[
+"I",
+"Historial de los túneles",
+"Monitor & Logs > Tunnels Status",
+"Esta página desaparece el 30 de diciembre de 2026. Después, usa Operational Events.",
+"tunnels_status/tunnels_status.html",
+"logs vpn eventos operational events"
+],
+[
+"I",
+"Buscar un bloqueo",
+"Monitor & Logs > Security Events",
+"Muestra hasta 300 eventos por búsqueda. Puedes filtrar, por ejemplo, con dst_port:443.",
+"unifiedlogview/security_events.html",
+"logs drop web bloqueada"
+],
+[
+"I",
+"Fallos de inicio de sesión",
+"Monitor & Logs > Member Activity",
+"Accesos correctos y fallidos, cuentas bloqueadas y registro de dispositivos.",
+"member_activity/member_activity.html",
+"login usuario no entra cuenta bloqueada"
+],
+[
+"I",
+"Cerrar la sesión de un equipo",
+"Monitor & Logs > Active Sessions",
+"Ves quién está conectado. Puedes cerrar su sesión o quitar el dispositivo.",
+"active_sessions/active_sessions.html",
+"desconectar expulsar robado perdido"
+],
+[
+"I",
+"Código para salir o desinstalar",
+"Team > Members > Generate Sign-Out and Uninstall Code",
+"El usuario lo necesita si has bloqueado el cierre de sesión.",
+"managing_members/generating_sign_out_and_uninstall_codes.html",
+"quitar agente eliminar"
+]
+]
+},
+{
+"id": "workforce",
+"nom": "Workforce AI",
+"alias": "Workforce AI Security",
+"nota": "Descubre y controla el uso de IA generativa en la empresa.",
+"guia": "Workforce_AI_Security/index.html",
+"base": "Workforce_AI_Security/",
+"f": [
+[
+"P",
+"Primeros pasos",
+"Asistente: Welcome > AI Platforms > Manage Interactions > Deployment > Go Live",
+"Empieza con las opciones recomendadas, que solo observan: Application Discovery, Monitor & Discover y Agents Discovery.",
+"getting_started_workforce_ai_security/getting_started_with.html",
+"onboarding alta"
+],
+[
+"P",
+"Enterprise o Essentials",
+"Licencia",
+"Essentials cubre solo aplicaciones web. Enterprise añade escritorio, MCP e IDE.",
+"introduction_to_workforce_ai_security/introduction_to.html",
+"diferencia edicion"
+],
+[
+"I",
+"Ver qué IA se usa",
+"Workforce AI > Discovery",
+"Usuarios, sesiones y riesgo por aplicación. Los agentes y servidores MCP están en la pestaña Agents.",
+"discovery/discovery.html",
+"shadow ai chatgpt claude copilot"
+],
+[
+"O",
+"Permitir solo ciertas aplicaciones",
+"Workforce AI > Manage Interactions > Access",
+"Pon arriba la regla Allow con las aprobadas y al final una Block para Any. No controla qué datos se envían: eso va en Chats.",
+"control_policy_examples/control_policy_framework.html",
+"bloquear chatgpt allowlist acceso"
+],
+[
+"O",
+"Evitar fugas de datos (DLP)",
+"Workforce AI > Manage Interactions > Chats",
+"Se aplica a Prompt, File Upload y Paste. Las dos últimas tienen límites según la aplicación.",
+"manage_interactions_chats/create_chats_policy_rule.html",
+"dlp datos sensibles prompt pegar"
+],
+[
+"O",
+"Qué hace cada acción",
+"Allow · Detect · Ask · Redact · Prevent · Block",
+"Detect solo registra. Ask pide confirmación. Redact oculta lo sensible y deja seguir. Prevent y Block lo impiden.",
+"manage_interactions_chats/chats_policy_action_behavior.html",
+"bloquear avisar"
+],
+[
+"P",
+"Instalar en Windows con MSI",
+"CheckPoint_Installer.exe /CreateMsi",
+"Genera EPS.msi. Después: msiexec /i EPS.msi /qn /norestart",
+"downloads/installing_on_windows_with_msi_installer.html",
+"desplegar cliente agente intune"
+],
+[
+"I",
+"La política no llega al equipo",
+"Icono del cliente > Reload Policy",
+"Se actualiza sola en unos 10 minutos. Get Info muestra la versión aplicada y Collect Logs guarda los logs.",
+"deployment/deployment.html",
+"no aplica cliente diagnostico"
+],
+[
+"I",
+"Estado del despliegue",
+"Workforce AI > Deployment > Deployment Status > Assets",
+"Desde aquí también se lanzan operaciones, como desinstalar.",
+"deploy_status/deployment_status.html",
+"equipos agentes quitar"
+],
+[
+"I",
+"Revisar la actividad",
+"Workforce AI > Events",
+"Detalle de lo ocurrido en cada sesión.",
+"events/events.html",
+"logs registros eventos"
+],
+[
+"P",
+"Dar permiso para ver los prompts",
+"Account Settings > Users > Edit > Specific Service Roles",
+"Por defecto, ni los administradores los ven. Añade AI Security y elige un rol Admin - View. Dalo a pocas personas.",
+"roles/assigning_administrator_permission_to_view_prompts.html",
+"privacidad rol administrador"
+],
+[
+"O",
+"Cuánto se guarda",
+"Privacy and Data Retention",
+"Define el tiempo de retención y desde qué nivel de riesgo se guarda. Any risk guarda mucho más: revísalo con privacidad.",
+"settings/privacy_and_data_retention_settings.html",
+"retencion privacidad rgpd"
+]
+]
+}
+];
+const G={P:'Puesta en marcha',O:'Políticas',I:'Operación e incidencias'};
+const DOC='https://sc1.checkpoint.com/documents/';
+const total={};
+const ruta=s=>s.includes(' > ')?`<p class="ruta">${s.split(' > ').map(x=>`<span>${esc(x)}</span>`).join('<i aria-hidden="true">›</i>')}</p>`:`<p class="ruta"><span>${esc(s)}</span></p>`;
+const palabras=()=>norm($('q').value).split(/\s+/).filter(Boolean);
+function productos(){
+  const w=norm($('q').value).split(/\s+/).filter(Boolean);
+  for(const p of P){
+    const x=p.f.filter(a=>w.every(z=>norm([p.nom,p.alias,...a.slice(1,4),a[5]].join(' ')).includes(z)));
+    total[p.id]=x.length;
+    $('l-'+p.id).innerHTML=Object.keys(G).map(k=>{const y=x.filter(a=>a[0]===k);
+      return y.length?`<h3>${G[k]}</h3><div class="tareas">${y.map(a=>`<article><h4>${esc(a[1])}</h4>${ruta(a[2])}<p>${esc(a[3])}</p><a href="${DOC}${p.base}${a[4]}" target="_blank" rel="noopener" aria-label="Guía oficial: ${esc(a[1])}">Guía oficial</a></article>`).join('')}</div>`:''}).join('');
+  }
+}
+// Vistas: el menú lateral cambia el # de la dirección; al buscar se muestran todos los resultados juntos.
+const quantum=['comandos','generador','guias','versiones'],vistas=[...quantum,...P.map(p=>p.id),'notas'];
+function vista(){
+  const w=$('q').value.trim();let v=location.hash.slice(1);if(!vistas.includes(v))v='comandos';
+  let n=0;
+  for(const id of vistas){
+    const c=total[id]||0;if(w)n+=c;
+    $(id).hidden=w?!c:id!==v;
+    const a=document.querySelector(`nav a[href="#${id}"]`);
+    if(!w&&id===v){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'center'})}else a.removeAttribute('aria-current');
+    const b=a.querySelector('b');b.textContent=w&&c?c:'';
+  }
+  $('v-ver').hidden=!w&&!quantum.includes(v);
+  $('datos').hidden=!w&&v!=='comandos'&&v!=='guias';
+  $('cats').hidden=!!w;
+  $('res').hidden=!w;
+  $('res').textContent=n?`${n} ${n===1?'resultado':'resultados'} para «${w}» en todas las soluciones.`:`No hay resultados para «${w}». Prueba con una sola palabra.`;
+}
+const cats=['Todos',...new Set(C.map(c=>c[0]))];let cat='Todos';
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+if([...$('ver').options].some(o=>o.value===get('cp-ver')))$('ver').value=get('cp-ver');
+
+// En http por IP, navigator.clipboard no existe: hace falta el método antiguo.
+async function copiar(t,b){
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{
+    const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';
+    document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove();b.focus();
+  }
+  b.textContent=ok?'Copiado':'No se pudo';setTimeout(()=>b.textContent='Copiar',1300);
+}
+function lista(){
+  const w=norm($('q').value).split(/\s+/).filter(Boolean);
+  const r=C.filter(c=>(cat==='Todos'||c[0]===cat)&&w.every(x=>norm(c.slice(0,5).join(' ')+' '+rell(c[1])+' '+R[c[3]]).includes(x)));
+  total.comandos=r.length;
+  $('cuenta').textContent=r.length?`${r.length} ${r.length===1?'comando':'comandos'}. Ejecútalos en modo Expert, salvo los de Actualizaciones y los que indican Gaia Clish.`:'Sin resultados. Prueba con una sola palabra o con otra categoría.';
+  $('lista').innerHTML=r.map(c=>`<div class="cmd"><div><code>${esc(rell(c[1]))}</code><p>${esc(rell(c[2]))}${c[5]?' <span class="dim">(sin contrastar)</span>':''}</p></div><span class="risk r${c[3]}">${R[c[3]]}</span><button type="button" data-c="${esc(rell(c[1]))}">Copiar</button></div>`).join('');
+}
+function pintaCats(){$('cats').innerHTML=cats.map(c=>`<button type="button" data-k="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}
+
+const ip4=s=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s)&&s.split('.').every(n=>+n<256);
+const salida=(v,f)=>v==='R81.20'?`fw ctl kdebug -T -f > ${f}`:`fw ctl kdebug -T -f -o ${f}`;
+function generar(o){
+  const {t,s,d,p,i,f,v}=o,port=(p==='6'||p==='17')?o.port:'';
+  if(s&&!ip4(s))return{e:'La IP de origen no es una IPv4 válida.'};
+  if(d&&!ip4(d))return{e:'La IP de destino no es una IPv4 válida.'};
+  if(!s&&!d)return{e:'Pon al menos una IP, para no capturar todo el tráfico.'};
+  if(port&&(!/^\d{1,5}$/.test(port)||+port<1||+port>65535))return{e:'El puerto va de 1 a 65535.'};
+  if((t==='tcp'||t==='cap')&&!/^[A-Za-z0-9._:-]+$/.test(i))return{e:'Escribe una interfaz válida, como eth0 o bond1.10.'};
+  const a=s||'0',b=d||'0',q=port||'0';
+  if(t==='fwm')return{c:`fw monitor -F "${a},0,${b},${q},${p}" -F "${b},${q},${a},0,${p}"${f?' -o /var/log/fwmon.cap':' -T'}\n\n# Al terminar: Ctrl+C y quitar los filtros\nfw monitor -U`,
+    n:'Incluye la ida y la vuelta. Si hay NAT, añade otro -F con la IP traducida (máximo 5). Solo puede haber un fw monitor a la vez.'};
+  if(t==='tcp'||t==='cap'){
+    const pr={6:'tcp',17:'udp',1:'icmp',50:'esp'}[p],x=[s&&`host ${s}`,d&&`host ${d}`,pr,port&&`port ${port}`].filter(Boolean).join(' and ');
+    return t==='tcp'?{c:`tcpdump -nni ${i} '${x}'${f?' -s 0 -w /var/log/captura.pcap':''}`,n:'Para con Ctrl+C. tcpdump puede no ver el tráfico acelerado y consume más CPU que cppcap.'}
+      :{c:`cppcap -i ${i} -f "${x}"${f?' -o /var/log/captura.pcap':''}`,n:'Para con Ctrl+C. Ve también el tráfico acelerado.'};
+  }
+  if(t==='zd'){
+    const g=[s,d].filter(Boolean).map(x=>`grep --line-buffered -wF '${x}'`).join(' | ');
+    return{c:`fw ctl zdebug + drop | ${g}${f?' > /var/log/drops.txt':''}\n\n# Al terminar: Ctrl+C y restablecer el debug\nfw ctl debug 0`,n:'Filtra solo por IP: el protocolo y el puerto no se aplican. Pisa cualquier otro debug de kernel en curso.'};
+  }
+  const F=[];const set=(n,x,y,sp,dp)=>{if(x)F.push(`fw ctl set str simple_debug_filter_saddr_${n} "${x}"`);if(y)F.push(`fw ctl set str simple_debug_filter_daddr_${n} "${y}"`);
+    if(sp)F.push(`fw ctl set int simple_debug_filter_sport_${n} ${sp}`);if(dp)F.push(`fw ctl set int simple_debug_filter_dport_${n} ${dp}`);if(p!=='0')F.push(`fw ctl set int simple_debug_filter_proto_${n} ${p}`)};
+  set(1,s,d,'',port);set(2,d,s,port,'');
+  return{c:`# 1. Preparar y filtrar\nfw ctl debug 0\nfw ctl set int simple_debug_filter_off 1\n${F.join('\n')}\nfw ctl debug -buf 8200\nfw ctl debug -m fw + conn drop\n\n# 2. Capturar. Reproduce el fallo y pulsa Ctrl+C\n${salida(v,'/var/log/kernel_debug.txt')}\n\n# 3. Limpiar SIEMPRE\nfw ctl debug 0\nfw ctl set int simple_debug_filter_off 1`,
+    n:`Pega cada bloque por separado. Siempre guarda en archivo.${v==='R81.20'?'':' Con muchos núcleos puedes usar fw ctl ndebug -T -o en lugar de kdebug -T -f -o.'}`};
+}
+function pintaGen(){
+  const r=generar({t:$('g-t').value,s:$('g-s').value.trim(),d:$('g-d').value.trim(),p:$('g-p').value,port:$('g-o').value.trim(),i:$('g-i').value.trim(),f:$('g-f').value,v:$('ver').value});
+  $('g-e').textContent=r.e||'';$('g-c').textContent=r.c||'';$('g-c').hidden=$('g-b').hidden=!r.c;$('g-n').textContent=r.n||'';
+}
+const guias=v=>[
+['La VPN no levanta',`# 1. Estado del túnel (cambia la IP por la del peer)
+vpn tu tlist -p 203.0.113.5
+
+# 2. Activar el debug: vpnd, iked y cccd
+vpn debug trunc ALL=5
+
+# 3. Reproduce el fallo y apaga el debug SIEMPRE
+vpn debug truncoff
+ike debug truncoff
+
+# 4. Archivos que revisar
+ls -l $FWDIR/log/iked*.elg* $FWDIR/log/iked*.ikev*trace* $FWDIR/log/vpnd.elg*`],
+['El tráfico se descarta',`# 1. ¿Está la política correcta?
+fw stat
+
+# 2. Motivo del descarte (cambia la IP). Ctrl+C para parar
+fw ctl zdebug + drop | grep --line-buffered -wF '192.0.2.10'
+
+# 3. Limpiar SIEMPRE
+fw ctl debug 0
+
+# Si no sale ningún drop, mira si el paquete entra y sale
+fw monitor -F "192.0.2.10,0,0,0,0" -F "0,0,192.0.2.10,0,0" -T
+fw monitor -U`],
+['La CPU está alta',`# 1. Vista general
+cpview
+
+# 2. ¿Se acelera el tráfico? ¿Por qué no?
+fwaccel stat
+fwaccel stats -s
+fwaccel stats -p
+
+# 3. ¿Una sola instancia cargada?
+fw ctl multik stat
+fw ctl multik print_heavy_conn
+fw ctl affinity -l
+
+# 4. ¿Quedó un debug encendido?
+fw ctl debug`],
+['El clúster ha saltado',`# 1. Estado, motivo e historial
+cphaprob state
+cphaprob show_failover
+
+# 2. Qué dispositivo crítico falla
+cphaprob -l list
+
+# 3. Interfaces y sincronización
+cphaprob -a if
+cphaprob syncstat
+
+# 4. ¿Misma versión en todos los miembros?
+cphaprob release`],
+[`Debug de kernel (${v})`,`# 1. Preparar. Añade los filtros con el generador
+fw ctl debug 0
+fw ctl set int simple_debug_filter_off 1
+fw ctl debug -buf 8200
+fw ctl debug | grep buffer
+
+# 2. Elegir módulo y flags, y comprobarlo
+fw ctl debug -m fw + conn drop
+fw ctl debug -m fw
+${v==='R82.10'?`
+# Opcional en R82.10: parada automática a los 120 segundos
+fw ctl set int fwkdebug_timeout_seconds 120
+fw ctl set int kiss_debug_disable_by_timer 1
+`:''}
+# 3. Capturar. Reproduce el fallo y pulsa Ctrl+C
+${salida(v,'/var/log/kernel_debug.txt')}
+
+# 4. Limpiar SIEMPRE
+fw ctl debug 0
+fw ctl set int simple_debug_filter_off 1`],
+['Instalar un Jumbo con CPUSE',`# En Gaia Clish. Cambia ID por el número del paquete (Tab los muestra)
+# 1. Actualizar el agente y ver los paquetes
+show installer status all
+installer agent update
+show installer packages recommended
+
+# 2. Snapshot, y exportarlo fuera del equipo
+add snapshot-onetime name antes_jumbo
+
+# 3. Comprobar y descargar
+installer verify ID
+installer download ID
+
+# 4. Instalar. Puede reiniciar
+installer install ID
+
+# 5. Confirmar
+show installer packages installed
+
+# EN CLÚSTER: el mismo Take en todos los miembros
+# a) Instala primero en el standby y espera a que vuelva
+# b) En modo Expert, comprueba que está en STANDBY
+cphaprob state
+# c) En el activo, en modo Expert, pasa el tráfico al otro
+clusterXL_admin down
+# d) Instala en él. Al volver, revisa el estado
+cphaprob state
+# e) Si sigue en DOWN, devuélvelo al clúster
+clusterXL_admin up`],
+['Un usuario no obtiene su acceso (Identity Awareness)',`# Cambia la IP y el usuario por los tuyos
+# 1. ¿El PDP conoce al usuario? Mira roles, grupos y Published
+pdp monitor ip 192.0.2.10
+
+# 2. ¿Y el PEP, que es quien aplica la política?
+pep show user query cid 192.0.2.10
+
+# SI EL PDP NO LO CONOCE: revisa el origen
+adlog a dc
+adlog a query ip 192.0.2.10
+pdp connections idc
+pdp idc status
+pdp idc service_accounts show
+
+# SI LO CONOCE, PERO SIN ROLES: revisa los grupos
+pdp nested_groups status
+pdp nested_groups show
+pdp roles fetch -u "jperez" -is "AD_Query"
+pdp roles extract
+pdp update specific jperez
+
+# SI EL PDP LO CONOCE Y EL PEP NO: revisa la conexión
+pdp connections pep
+pep show pdp all
+pep show network pdp
+pdp control sync
+
+# ÚLTIMO PASO: cerrar su sesión para que se identifique de nuevo
+pdp control revoke_ip 192.0.2.10`],
+['Debug de PDP y PEP (Identity Awareness)',`# Afecta al rendimiento de pdpd y pepd: que dure poco
+# 1. Separar los logs anteriores
+pdp debug rotate
+pep debug rotate
+
+# 2. Activar. Si PDP y PEP están en gateways distintos,
+#    ejecuta cada uno en el suyo
+pdp debug on
+pdp debug set all all
+pep debug on
+pep debug set all all
+
+# 3. Opcional, solo con AD Query. Escribe en pdpd.elg
+adlog a debug on
+
+# 4. Reproduce el fallo y anota la hora, la IP y el usuario
+
+# 5. Apagar SIEMPRE, en este orden
+adlog a debug off
+pdp debug reset
+pdp debug off
+pep debug reset
+pep debug off
+
+# 6. Comprobar que quedó apagado
+pdp debug stat
+pep debug stat
+adlog a debug mode
+
+# 7. Archivos que revisar
+ls -l $FWDIR/log/pdpd.elg* $FWDIR/log/pepd.elg*
+grep -n '192.0.2.10' $FWDIR/log/pdpd.elg
+
+# IDENTITY BROKER: debug de un Publisher o un Subscriber
+pdp broker debug set pub 203.0.113.5
+pdp broker debug unset pub 203.0.113.5
+pdp broker debug set sub 203.0.113.6
+pdp broker debug unset sub 203.0.113.6`],
+['SmartConsole no conecta',`# En el Management, en modo Expert
+# 1. ¿Está listo? Tras un arranque puede tardar varios minutos
+$FWDIR/scripts/cpm_status.sh
+api status
+
+# 2. ¿Hay algún proceso parado? T es terminado
+cpwd_admin list
+
+# 3. ¿Queda disco y memoria?
+df -h
+free -m
+
+# 4. Errores recientes
+tail -n 100 $FWDIR/log/cpm.elg
+tail -n 100 $FWDIR/log/fwm.elg
+
+# 5. Si todo está en marcha, comprueba en SmartConsole que usas
+#    la misma versión y que tu IP está entre los clientes permitidos
+cp_conf client get
+
+# ÚLTIMO PASO: reiniciar los servicios del Management.
+# El tráfico de los gateways sigue, pero no podrás administrarlos
+cpstop
+cpstart`],
+['Falla la instalación de política',`# 1. Lee el error completo en SmartConsole y apunta el código
+
+# 2. En el GATEWAY: informe del último intento
+cat $FWDIR/state/__tmp/FW1/install_policy_report.txt
+cpstat -f policy fw
+cp_conf sic state
+df -h
+
+# 3. En el MANAGEMENT: registros
+tail -n 100 $FWDIR/log/install_policy.elg
+tail -n 100 $FWDIR/log/fwm.elg
+
+# 4. En el GATEWAY: pedir la política al Management
+fw fetch -f
+
+# Si SIC no está bien, sigue la guía "SIC roto".
+# No uses fw unloadlocal para arreglarlo: quita toda la protección`],
+['No llegan los logs',`# 1. En el GATEWAY: ¿está conectado al servidor de logs?
+cpstat -f log_connection fw
+netstat -anp | grep ':257'
+
+# 2. En el GATEWAY: ¿los guarda en local?
+#    Si el archivo crece, no los está enviando
+watch -d -n 2 "ls -l $FWDIR/log/fw.log"
+
+# 3. En el GATEWAY: ¿apunta al servidor correcto?
+cat $FWDIR/conf/masters
+cp_conf sic state
+
+# 4. En el MANAGEMENT o Log Server: ¿escucha y queda disco?
+netstat -anp | grep ':257'
+df -h
+cpstat -f log_server mg
+cpstat -f indexer mg
+
+# 5. En SmartConsole, por este orden:
+#    a) Menú > Install Database, en todos los servidores
+#    b) Objeto del gateway > Logs: revisa el servidor
+#    c) Instala la política en ese gateway`],
+['Disco lleno',`# 1. ¿Qué partición está llena?
+df -h
+
+# 2. ¿Qué ocupa el espacio?
+du -h -d1 /var/log | sort -h
+find / -xdev -size +500M -type f -exec ls -lh {} \\;
+find /var/log -xdev -size +500M -type f -exec ls -lh {} \\;
+
+# 3. Si no cuadra, busca archivos borrados que siguen abiertos
+lsof | grep -E 'COMMAND|deleted'
+
+# 4. Candidatos habituales. Mira antes de borrar nada
+ls -lh /var/log/dump/usermode/ /var/crash/
+ls -lhS $FWDIR/log/*.log | head
+#    En Gaia Clish: show snapshots  y  show backups
+
+# 5. Cierra el log actual para poder archivar el anterior
+fw logswitch
+
+# NUNCA borres fw.log: es el archivo en uso.
+# Copia fuera del equipo los logs que debas conservar`],
+['SIC roto',`# 1. En el GATEWAY: estado, hora y errores
+cp_conf sic state
+date
+tail -n 50 $CPDIR/log/sic_info.elg
+
+# 2. En el MANAGEMENT: la hora debe coincidir
+date
+cpca_client lscert -stat Valid -kind SIC
+
+# 3. Comprueba la red entre ambos y el nombre del Management
+#    en /etc/hosts del gateway. Muchas veces basta con esto
+
+# SOLO SI NO HAY OTRA OPCIÓN: restablecer SIC.
+# El gateway carga la política por defecto: habrá corte y puedes
+# perder el SSH. Hazlo por consola y en ventana de mantenimiento.
+# En clúster, primero el standby y después el activo
+
+# 4. En el GATEWAY: Secure Internal Communication > nueva clave
+cpconfig
+
+# 5. En SmartConsole: objeto del gateway > Communication > Reset,
+#    escribe la misma clave > Initialize > Trust established
+
+# 6. Instala la política DE INMEDIATO
+
+# No uses fwm sic_reset en el Management:
+# rompe la confianza con TODOS los gateways`],
+['IPS o Anti-Bot bloquean algo legítimo',`# 1. En SmartConsole > Logs: filtra por la IP y apunta
+#    la protección, el blade, el origen y el destino
+
+# 2. En el gateway: estado y versión de las firmas
+ips stat
+cpstat -f update_status antimalware
+
+# 3. Crea una excepción lo más pequeña posible:
+#    política de Threat Prevention > regla > Add Exception
+#    Protected Scope: solo ese equipo
+#    Protection: solo esa protección
+#    Action: Detect
+#    Instala la política de Threat Prevention
+
+# 4. Si dudas de que sea IPS, haz una prueba de un minuto.
+#    Quita la protección de IPS a TODO el tráfico
+ips off -n
+ips on
+ips stat
+
+# Si es un falso positivo, abre un caso con el log,
+# la salida de ips stat y una captura`],
+['La inspección HTTPS rompe una web o aplicación',`# 1. En SmartConsole > Logs: filtra por la IP y mira el blade
+#    HTTPS Inspection. Busca errores de certificado
+
+# 2. ¿El equipo confía en la CA del gateway? Si fallan TODAS
+#    las webs en un equipo, falta instalar ese certificado
+
+# 3. Si solo falla una aplicación, puede que solo acepte
+#    su propio certificado. Necesita una regla Bypass
+
+# 4. Orden recomendado en la política HTTPS, de arriba abajo:
+#    a) Bypass por IP, sin sitio ni categoría
+#    b) Bypass por sitio o categoría
+#    c) Inspect
+#    Después, instala la política de Access Control
+
+# 5. Debug de wstlsd, si el certificado no se valida
+for PROC in $(pidof wstlsd); do fw debug $PROC on TDERROR_ALL_ALL=6; done
+
+# 6. Reproduce el fallo y apaga el debug SIEMPRE
+for PROC in $(pidof wstlsd); do fw debug $PROC off TDERROR_ALL_ALL=0; done
+ls -l $FWDIR/log/wstlsd.elg*`],
+['Hacer una copia antes de un cambio',`# QUÉ CUBRE CADA UNA
+# Snapshot: imagen completa. Para volver atrás en el mismo equipo
+#   o en otro del mismo modelo. Ocupa mucho
+# Backup: configuración de Gaia y del producto. Para copias
+#   periódicas. Exige la misma versión, Jumbo y hotfix
+# migrate_server: base de datos del Management. Para moverlo
+#   a otro servidor o a otra versión
+
+# En Gaia Clish. No hagas snapshot y backup a la vez
+# 1. Snapshot. Comprueba antes el espacio libre
+show snapshots
+add snapshot-onetime name antes_cambio
+show snapshots
+
+# 2. Cuando termine, backup
+add backup local
+show backup status
+show backups
+
+# 3. Copia el backup fuera del equipo. Está en
+#    /var/log/CPbackup/backups/
+
+# VOLVER ATRÁS: provoca corte
+set snapshot-onetime revert target lvm name antes_cambio
+# En un gateway, instala la política al terminar`],
+['Exportar o migrar el Management',`# En modo Expert. ${v} es la versión de DESTINO: cámbiala arriba.
+# Para ir a una versión superior, instala antes las
+# Upgrade Tools de esa versión (sk135172)
+
+# 1. Pide que nadie guarde cambios en SmartConsole
+
+# 2. Comprobar
+cd $FWDIR/scripts/
+./migrate_server verify -v ${v}
+
+# 3. Exportar
+./migrate_server export -v ${v} /var/log/mgmt_export
+
+# 4. Copia el .tgz fuera y comprueba que llegó igual
+md5sum /var/log/mgmt_export.tgz
+
+# 5. En el servidor NUEVO, ya instalado y con el asistente hecho.
+#    Si es la misma versión, también el mismo Jumbo.
+#    Sustituye la base de datos de ese servidor
+cd $FWDIR/scripts/
+./migrate_server import -v ${v} /var/log/mgmt_export.tgz
+
+# 6. Comprobar
+cpwd_admin list
+$FWDIR/scripts/cpm_status.sh
+
+# Si falla, mira el registro
+ls -lt $CPDIR/log/migrate-*.log | head -n 3`],
+['Un destino no responde (rutas e interfaces)',`# 1. ¿Por dónde sale? En modo Expert
+ip route get 198.51.100.20
+
+# 2. ¿La interfaz está bien? Cambia eth0 por la que salió antes
+ethtool eth0
+ethtool -S eth0 | grep -iE 'err|drop|crc'
+
+# 3. ¿El siguiente salto responde a ARP?
+#    INCOMPLETE o FAILED: no contesta en la red local
+ip neigh show
+
+# 4. ¿Llega el gateway al destino?
+ping -c 4 198.51.100.20
+traceroute -n 198.51.100.20
+
+# 5. ¿El tráfico del equipo entra y sale? i y o, luego I y O
+fw monitor -F "192.0.2.10,0,198.51.100.20,0,0" -F "198.51.100.20,0,192.0.2.10,0,0" -T
+fw monitor -U
+
+# CÓMO LEERLO
+# Entra y no sale: mira los descartes, guía "El tráfico se descarta"
+# Sale y no vuelve: falta la ruta de vuelta en el otro extremo,
+#   o el NAT no es el esperado
+# No entra: el fallo está antes del gateway
+
+# 6. En Gaia Clish, por si hay rutas por política
+show pbr summary
+
+# En clúster, comprueba que las rutas son iguales en los miembros`],
+['BGP u OSPF no levanta',`# En Gaia Clish
+# 1. Estado. BGP bueno: Established. OSPF bueno: FULL o 2WAY
+show bgp summary
+show bgp peers
+show ospf neighbors
+show ospf errors
+
+# 2. ¿Hay conexión con el vecino? En modo Expert
+ping -c 4 203.0.113.5
+tcpdump -nni eth0 'host 203.0.113.5 and (tcp port 179 or proto 89)'
+
+# 3. Comprueba en los dos extremos
+#    BGP: AS, IP del vecino, contraseña y Router ID
+#    OSPF: área, temporizadores, autenticación, MTU y máscara
+#    Política: una regla que permita bgp u ospf
+
+# 4. Debug. Baja el rendimiento: que dure poco. En Gaia Clish.
+#    Cambia bgp por ospf si es tu caso
+set tracefile size 10
+set tracefile maxnum 20
+set trace global all on
+set trace bgp all on
+
+# 5. Reproduce el fallo y apaga SIEMPRE
+set trace bgp all off
+set trace global all off
+
+# 6. Registros. En modo Expert
+ls -l /var/log/routed.log* /var/log/routed_messages*
+
+# ÚLTIMO PASO: reiniciar solo ese vecino. Se pierden sus rutas
+# mientras vuelve a levantar. En Gaia Clish
+restart bgp peer 203.0.113.5`],
+['El NAT no funciona',`# 1. En SmartConsole > Logs, abre la conexión y mira
+#    el número de regla NAT y las IP traducidas (Xlate)
+
+# 2. ¿Se traduce? Compara la IP de origen en o y en O
+fw monitor -F "0,0,198.51.100.20,0,0" -T
+fw monitor -U
+
+# SI NO SE TRADUCE
+# - Se aplica la primera regla NAT que coincide: mira el orden
+# - ¿Instalaste la política en ese gateway?
+# - En una VPN, la comunidad puede tener el NAT desactivado
+
+# SI PUBLICAS UN SERVIDOR Y NO LLEGA NADA
+# 3. ¿El gateway responde por la IP pública? Debe salir en la lista
+fw ctl arp -n
+tcpdump -nni eth0 arp and host 203.0.113.20
+
+# 4. Con NAT automático, el Proxy ARP se crea solo. Con reglas
+#    NAT manuales, añádelo tú, una línea por IP:
+#    IP_de_NAT  MAC_de_la_interfaz_externa  IP_de_esa_interfaz
+cat $FWDIR/conf/local.arp
+
+# 5. En SmartConsole > Global Properties > NAT, activa
+#    Merge manual proxy ARP configuration.
+#    Después, instala la política y repite el paso 3
+
+# En clúster, haz local.arp en todos los miembros. Cada uno
+# lleva la MAC y la IP de su propia interfaz.
+# Si el router sigue con la MAC antigua, vacía su tabla ARP`],
+['Se agotan los puertos de NAT',`# Mensaje: NAT Hide failure - there are currently no available
+# ports for hide operation. También avisa al llegar al 85 %
+
+# 1. ¿Qué grupo está lleno? Apunta la IP de Hide y el destino
+cpview
+#    Advanced > NAT > Pool-IPv4
+
+# 2. Totales
+fw tab -t fwx_alloc -s
+fw tab -t connections -s
+
+# 3. ¿Es normal ese volumen? Un solo equipo que abre miles de
+#    conexiones al mismo destino puede estar infectado o mal
+#    configurado. Compruébalo antes de ampliar
+fw ctl conntab -dip=198.51.100.20
+
+# 4. Solución recomendada: ocultar detrás de varias IP.
+#    En SmartConsole, regla NAT manual:
+#    Translated Source = un Address Range, con método Hide.
+#    Cada IP añade su propio grupo de unos 50.000 puertos.
+#    Las IP nuevas necesitan Proxy ARP: guía "El NAT no funciona"
+
+# 5. Instala la política y repite el paso 1
+
+# No cambies parámetros del kernel sin que lo pida el soporte`],
+['Un usuario de VPN no conecta',`# 1. ¿Le pasa a uno o a todos?
+#    A uno: contraseña, cuenta bloqueada, certificado o su red.
+#    A todos: el gateway, su certificado o el servidor LDAP/RADIUS
+
+# 2. En SmartConsole > Logs, filtra por el usuario. El motivo
+#    del rechazo suele estar en el evento de inicio de sesión
+
+# 3. ¿Llega al gateway? Pon la IP pública del usuario en
+#    "IP del equipo" y su interfaz externa en lugar de eth0
+tcpdump -nni eth0 'host 192.0.2.10 and (port 443 or port 500 or port 4500)'
+
+# SI NO LLEGA: es su conexión. Prueba con otra red
+
+# SI SALE "Site is not responding"
+# - Visitor Mode debe estar activo en TCP 443:
+#   objeto del gateway > VPN Clients > Remote Access
+# - Revisa que el certificado del gateway no haya caducado
+# - Compara la MTU externa con la del siguiente salto
+
+# SI SALE "Client is not compatible": revisa este archivo
+vpn check_ttm $FWDIR/conf/trac_client_1.ttm
+
+# 4. Debug en el gateway: que dure poco
+vpn debug trunc ALL=5
+# Pide al usuario que lo intente una vez y apaga SIEMPRE
+vpn debug truncoff
+ike debug truncoff
+ls -l $FWDIR/log/vpnd.elg* $FWDIR/log/iked*.elg*
+
+# 5. Registro del cliente en Windows
+#    C:\\Program Files (x86)\\CheckPoint\\Endpoint Security\\trac.log`],
+['El usuario de VPN conecta, pero no llega a la red',`# 1. ¿Está conectado y qué IP de Office Mode tiene?
+fw tab -t userc_users -f -u
+fw tab -t om_assigned_ips -f
+
+# SI NO TIENE IP: ¿se agotó el rango?
+# Compara #VALS con el tamaño del rango de Office Mode
+fw tab -t om_assigned_ips -s
+
+# SI TIENE IP: pon esa IP en "IP del equipo" y el servidor
+# interno en "IP de destino"
+# 2. ¿Se descarta? Ctrl+C para parar y luego limpiar
+fw ctl zdebug + drop | grep --line-buffered -wF '192.0.2.10'
+fw ctl debug 0
+
+# 3. ¿Pasa y vuelve?
+fw monitor -F "192.0.2.10,0,198.51.100.20,0,0" -F "198.51.100.20,0,192.0.2.10,0,0" -T
+fw monitor -U
+
+# CAUSAS HABITUALES
+# - La red interna no sabe volver: el router interno necesita una
+#   ruta al rango de Office Mode a través del gateway
+# - El destino no está en el dominio de cifrado de acceso remoto
+# - Falta la regla de acceso para ese grupo de usuarios
+# - Si hay Access Roles, mira qué usuario ve el gateway
+pdp monitor ip 192.0.2.10
+# - La red de casa usa las mismas IP que la oficina
+# - Va por nombre y no por IP: revisa el DNS de Office Mode
+# - Se solapan los dominios de cifrado
+vpn overlap_encdom communities`]];
+// Grupo y palabras de búsqueda de cada guía, en el mismo orden.
+const GM=[["VPN", "tunel caida ike ipsec"],
+["Red y NAT", "bloqueo drop no pasa"],
+["Rendimiento y clúster", "lento cpu securexl"],
+["Rendimiento y clúster", "cluster failover"],
+["Rendimiento y clúster", "kernel debug kdebug ndebug"],
+["Copias y actualizaciones", "hotfix parche actualizar"],
+["Identidad", "usuario access role pdp pep no reconoce"],
+["Identidad", "pdpd pepd adlog broker"],
+["Management y logs", "no abre login cpm fwm api"],
+["Management y logs", "politica error push install policy"],
+["Management y logs", "registros log server smartlog no aparecen"],
+["Management y logs", "espacio particion borrar"],
+["Management y logs", "trust confianza certificado not communicating"],
+["Amenazas y HTTPS", "falso positivo excepcion exception"],
+["Amenazas y HTTPS", "ssl certificado bypass web no abre"],
+["Copias y actualizaciones", "backup snapshot restaurar volver atras rollback copia seguridad"],
+["Copias y actualizaciones", "backup migrar servidor nuevo upgrade"],
+["Red y NAT", "ruta routing interfaz arp gaia conectividad ping no llega"],
+["Red y NAT", "routed enrutamiento dinamico vecino peer neighbor"],
+["Red y NAT", "traduccion proxy arp publicar servidor estatico hide manual automatico"],
+["Red y NAT", "nat hide failure no available ports exhausted pool puertos agotados"],
+["VPN", "acceso remoto remote access cliente endpoint security vpn site is not responding autenticacion mobile"],
+["VPN", "acceso remoto remote access office mode sin acceso red interna pool"]];
+// Artículos de Check Point por guía: [número, título, pide cuenta]
+const SK=[
+[['sk180488','How to collect a debug for VPN issues',1],['sk97638','Check Point Processes and Daemons']],
+[['sk167457','How to use the "fw ctl zdebug command" to quickly view traffic drops on the Security Gateway',1]],
+[['sk98348','Best Practices - Security Gateway Performance'],['sk101878','CPView Utility']],
+[['sk62570','How to troubleshoot failovers in ClusterXL - Advanced Guide',1]],
+[],
+[['sk92449','Check Point Upgrade Service Engine (CPUSE)'],['sk98028',"Jumbo Hotfix Accumulator FAQ"]],
+[['sk86441','ATRG: Identity Awareness',1],['sk101524','Access Roles that previously worked suddenly not being enforced'],['sk182857','Users appear without a source identity in SmartConsole logs',1]],
+[['sk90281','How to change the default debug size and number of cyclic logs for PDP and PEP',1],['sk102986','How to debug Captive Portal issues on Identity Awareness Gateway',1],['sk86560','High CPU utilization by PDPD daemon']],
+[["sk139552", "Troubleshooting \"Unable to connect to server\" SmartConsole error", 1], ["sk116385", "How to verify that the CPM process is up in R80.x", 1]],
+[["sk154435", "Códigos de error al instalar política", 1]],
+[["sk40090", "Troubleshooting Check Point logging issues"], ["sk38848", "Basic workflow for Logging issues troubleshooting", 1]],
+[["sk60080", "Disk space tips and tricks for Gaia OS", 1], ["sk63361", "How to clean up disk space", 1], ["sk114879", "Root partition is at 100%, but 'du' does not find the files", 1]],
+[["sk65764", "How to reset SIC"]],
+[["sk92264", "ATRG: Anti-Bot and Anti-Virus", 1]],
+[["sk108202", "Best Practices - HTTPS Inspection"], ["sk105559", "How to debug the WSTLSD daemon", 1]],
+[["sk108902", "Best Practices - Backup on Gaia OS"], ["sk91400", "System Backup and Restore feature in Gaia"], ["sk183833", "Backup y snapshot a la vez", 1]],
+[["sk135172", "Upgrade Tools package"], ["sk127653", "Log Exporter: copia de la configuración, R81.10 y anteriores", 1]],
+[["sk61922", "Errores RX en interfaces", 1]],
+[["sk101399", "How to debug BGP and RouteD daemon on Gaia", 1], ["sk84520", "How to debug OSPF and RouteD daemon on Gaia", 1], ["sk95967", "BGP on Gaia OS", 1]],
+[["sk30197", "Configuring Proxy ARP for Manual NAT", 1], ["sk60343", "How to Troubleshoot NAT-related Issues", 1], ["sk172933", "NAT FAQ", 1]],
+[["sk156852", "NAT Hide failure: there are currently no available ports"], ["sk140432", "NAT Hide failure appears in SmartLog", 1], ["sk165153", "GNAT (Global NAT) port allocation feature", 1]],
+[["sk128652", "Troubleshooting \"site is not responding\" Issues"], ["sk180657", "\"Client is not compatible with the connected gateway\"", 1], ["sk183415", "Remote Access VPN site creation failed", 1]],
+[["sk14496", "How to check the names of remote access users"], ["sk33853", "How to use the \"vpn tu\" command"]]];
+const enlaces=a=>a.length?`<p class="dim">Artículos: ${a.map(([n,x,c])=>`<a href="https://support.checkpoint.com/results/sk/${n}" target="_blank" rel="noopener">${n}</a> ${esc(x)}${c?' (pide cuenta)':''}`).join(' · ')}</p>`:'';
+const abiertas=new Set([0]);let buscando=false;
+function pintaGuias(){
+  if(!buscando)for(const d of document.querySelectorAll('#g-list details'))abiertas[d.open?'add':'delete'](+d.dataset.i);
+  const w=palabras();buscando=w.length>0;
+  const x=guias($('ver').value).map(([n,c],i)=>({n,c,i,g:GM[i][0]})).filter(o=>w.every(z=>norm([o.n,o.g,GM[o.i][1],o.c,rell(o.c)].join(' ')).includes(z)));
+  total.guias=x.length;
+  $('g-list').innerHTML=[...new Set(GM.map(m=>m[0]))].map(g=>{const y=x.filter(o=>o.g===g);
+    return y.length?`<h3>${esc(g)}</h3>`+y.map(o=>`<details data-i="${o.i}"${(w.length?x.length===1:abiertas.has(o.i))?' open':''}><summary>${esc(o.n)}</summary><pre>${esc(rell(o.c))}</pre>${enlaces(SK[o.i])}</details>`).join(''):''}).join('');
+}
+// Tus datos: sustituyen a los valores de ejemplo en comandos y guías. sessionStorage: se borran al cerrar la pestaña.
+const DATOS=[['d-ip','192.0.2.10'],['d-de','198.51.100.20'],['d-pe','203.0.113.5'],['d-us','jperez']],puesto={};
+function rell(s){
+  s=s.replaceAll('{v}',$('ver').value);
+  return s.replace(/192\.0\.2\.10(?!\d)|198\.51\.100\.20(?!\d)|203\.0\.113\.5(?!\d)|\bjperez\b/g,m=>puesto[m]||m);
+}
+function leeDatos(){
+  const mal=[];
+  for(const [id,ej] of DATOS){
+    const v=$(id).value.trim(),ok=!v||(id==='d-us'?/^[A-Za-z0-9._@-]+$/.test(v):ip4(v));
+    puesto[ej]=ok?v:'';$(id).setAttribute('aria-invalid',!ok);
+    if(!ok)mal.push($(id).parentElement.firstChild.textContent.trim());
+    try{sessionStorage.setItem(id,v)}catch{}
+  }
+  const n=Object.values(puesto).filter(Boolean).length;
+  $('d-n').textContent=n?`(${n} en uso)`:'';
+  $('d-e').textContent=mal.length?`No es válido, así que se usa el ejemplo: ${mal.join(', ')}.`:'';
+}
+
+$('q').addEventListener('input',()=>{if(cat!=='Todos'){cat='Todos';pintaCats()}lista();pintaGuias();productos();vista();scrollTo(0,0)});
+$('menu').addEventListener('click',e=>{if(!e.target.closest('a')||!$('q').value)return;$('q').value='';lista();pintaGuias();productos();vista()});
+addEventListener('hashchange',()=>{vista();scrollTo(0,0)});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.k;for(const x of $('cats').children)x.setAttribute('aria-pressed',x===b);lista()});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(b)copiar(b.dataset.c,b)});
+$('ver').addEventListener('change',()=>{put('cp-ver',$('ver').value);lista();pintaGen();pintaGuias();vista()});
+$('gen').addEventListener('input',pintaGen);$('gen').addEventListener('submit',e=>e.preventDefault());
+$('g-b').addEventListener('click',()=>copiar($('g-c').textContent,$('g-b')));
+$('n').value=get('cp-notas')||'';
+$('n').addEventListener('input',()=>$('n-e').textContent=put('cp-notas',$('n').value)?'Guardado.':'No se pudo guardar en este navegador.');
+$('datos').addEventListener('input',()=>{leeDatos();lista();pintaGuias();vista()});
+$('d-b').addEventListener('click',()=>{for(const [id] of DATOS)$(id).value='';leeDatos();lista();pintaGuias();vista()});
+for(const [id] of DATOS)try{$(id).value=sessionStorage.getItem(id)||''}catch{}
+leeDatos();pintaCats();lista();pintaGen();pintaGuias();productos();vista();
+}
+</script>
+</body>
+</html>
